@@ -1,0 +1,16 @@
+{
+  "block-git-add-env": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./scripts/block-git-add-env.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
