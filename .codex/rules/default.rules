@@ -1,0 +1,9 @@
+# Prevent staging the local environment, which may contain secrets
+prefix_rule(
+    pattern = ["git", "add", ".env.local"],
+    decision = "forbidden",
+    justification = " Do not stage .env.local files; keep secrets out of the repository",
+    match = [
+        "git add .env.local",
+    ],
+)

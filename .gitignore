@@ -12,3 +12,7 @@ out/
 
 # OS & editor files
 .DS_Store
+
+# codex
+.codex/sessions
+.codex/*.jsonl
