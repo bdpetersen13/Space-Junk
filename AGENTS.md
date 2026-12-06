@@ -4,6 +4,7 @@ Glassmorphic NASA dashboard — 5 live panels, read-only, no user data stored.
 
 ## Stack & runtime 
 - Next.js (App Router), React, TypeScript (`strict`), deployed to Vercel
+- MapLibre GL JS — for both map panels, EO Net, and the ISS panel; it needs no account or token, keeping the project at exactly one credential
 - No separate backend
 - NASA API key — server-side env var only
 - Caching — Next.js `fetch` cache
