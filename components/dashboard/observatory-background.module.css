@@ -1,0 +1,118 @@
+.backdrop {
+  --observatory-image: url("/assets/observatory-background-v2.webp");
+  --observatory-position: 10%;
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgb(7 17 22 / 28%), transparent 74%, rgb(5 12 16 / 18%)),
+    var(--observatory-image) var(--observatory-position) bottom / cover no-repeat;
+  pointer-events: none;
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(#000 73%, transparent 84%);
+}
+
+.distantStars,
+.nearStars {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: calc(100% + var(--tile-width));
+  height: calc(100% + var(--tile-height));
+  background-size: var(--tile-width) var(--tile-height);
+}
+
+.distantStars {
+  --tile-width: 323px;
+  --tile-height: 233px;
+  --star: rgb(170 200 214 / 24%);
+  background-image:
+    radial-gradient(circle at 28px 36px, var(--star), transparent 0.9px),
+    radial-gradient(circle at 142px 15px, var(--star), transparent 1px),
+    radial-gradient(circle at 272px 48px, var(--star), transparent 0.9px),
+    radial-gradient(circle at 87px 91px, var(--star), transparent 1.1px),
+    radial-gradient(circle at 218px 104px, var(--star), transparent 0.9px),
+    radial-gradient(circle at 301px 149px, var(--star), transparent 1.2px),
+    radial-gradient(circle at 45px 172px, var(--star), transparent 1px),
+    radial-gradient(circle at 154px 208px, var(--star), transparent 0.9px),
+    radial-gradient(circle at 249px 195px, var(--star), transparent 1.1px);
+}
+
+.nearStars {
+  --tile-width: 389px;
+  --tile-height: 281px;
+  --star: rgb(211 231 239 / 38%);
+  background-image:
+    radial-gradient(circle at 103px 26px, var(--star), transparent 1.2px),
+    radial-gradient(circle at 351px 60px, var(--star), transparent 1px),
+    radial-gradient(circle at 202px 120px, var(--star), transparent 1.2px),
+    radial-gradient(circle at 52px 194px, var(--star), transparent 1.1px),
+    radial-gradient(circle at 267px 246px, var(--star), transparent 1px);
+}
+
+.meteor { display: none; }
+
+@media (min-width: 1600px), (min-width: 1000px) and (min-resolution: 1.5dppx) {
+  .backdrop { --observatory-image: url("/assets/observatory-background-v2-wide.webp"); }
+}
+
+@media (min-aspect-ratio: 3/2) {
+  .backdrop { --observatory-position: center; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .distantStars { animation: drift 620s linear infinite; }
+  .nearStars { animation: drift 360s linear infinite; }
+
+  .meteor {
+    --angle: -18deg;
+    --travel-x: -144px;
+    --travel-y: 47px;
+    position: absolute;
+    top: 10px;
+    left: 76%;
+    display: block;
+    width: clamp(38px, 6vw, 96px);
+    height: 1px;
+    background: linear-gradient(90deg, #c9e3eb, rgb(165 206 225 / 45%) 15%, transparent);
+    opacity: 0;
+    transform-origin: left center;
+    animation: streak 63s linear 6s infinite;
+  }
+
+  .meteor:nth-of-type(2) {
+    --angle: -26deg;
+    --travel-x: -132px;
+    --travel-y: 64px;
+    top: 8%;
+    left: 46%;
+    animation-delay: 27s;
+  }
+
+  .meteor:nth-of-type(3) {
+    --angle: -12deg;
+    --travel-x: -166px;
+    --travel-y: 35px;
+    top: 4%;
+    left: 96%;
+    animation-delay: 48s;
+  }
+}
+
+/* Moving each layer by one tile keeps the loop seamless. */
+@keyframes drift {
+  to { transform: translate(calc(-1 * var(--tile-width)), calc(-1 * var(--tile-height))); }
+}
+
+@keyframes streak {
+  0% { transform: translate(0, 0) rotate(var(--angle)); }
+  0.35% { opacity: 0.58; }
+  2.2%, 100% {
+    opacity: 0;
+    transform: translate(var(--travel-x), var(--travel-y)) rotate(var(--angle));
+  }
+}
