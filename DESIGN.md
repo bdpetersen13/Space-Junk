@@ -1,0 +1,180 @@
+---
+version: alpha
+name: Space Junk Mission Desk
+description: A calm, dark observatory dashboard for five read-only space and Earth feeds.
+colors:
+  primary: "#68D7DE"
+  background: "#071116"
+  background-deep: "#050C10"
+  surface: "#102025"
+  surface-fallback: "#101F24"
+  surface-raised: "#172A30"
+  border: "#36545D"
+  divider: "#30454B"
+  text-primary: "#E5EFF1"
+  text-secondary: "#A8BDC3"
+  text-muted: "#A2B5BA"
+  accent: "#68D7DE"
+  accent-soft: "#91CED3"
+  warning: "#E3BD86"
+  error: "#E7A7A1"
+  focus: "#9EEBF0"
+  map-land: "#385059"
+  map-water: "#102025"
+typography:
+  wordmark:
+    fontFamily: IBM Plex Mono
+    fontSize: 24px
+    fontWeight: 500
+    lineHeight: 1.2
+    letterSpacing: 0.02em
+  hero-title:
+    fontFamily: IBM Plex Mono
+    fontSize: 28px
+    fontWeight: 500
+    lineHeight: 1.2
+    letterSpacing: 0em
+  panel-heading:
+    fontFamily: IBM Plex Mono
+    fontSize: 15px
+    fontWeight: 500
+    lineHeight: 1.4
+    letterSpacing: 0.08em
+  body:
+    fontFamily: IBM Plex Mono
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 1.55
+    letterSpacing: 0em
+  data:
+    fontFamily: IBM Plex Mono
+    fontSize: 14px
+    fontWeight: 500
+    lineHeight: 1.45
+    letterSpacing: 0em
+    fontFeature: '"tnum" 1'
+  metadata:
+    fontFamily: IBM Plex Mono
+    fontSize: 12px
+    fontWeight: 400
+    lineHeight: 1.4
+    letterSpacing: 0.03em
+rounded:
+  panel: 14px
+  control: 6px
+  marker: 999px
+spacing:
+  xs: 4px
+  sm: 8px
+  md: 12px
+  lg: 16px
+  xl: 24px
+  xxl: 32px
+motion:
+  feedback:
+    duration: 150ms
+    timingFunction: ease-out
+components:
+  panel:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text-primary}"
+    rounded: "{rounded.panel}"
+    padding: "{spacing.xl}"
+  retry:
+    backgroundColor: "{colors.surface-raised}"
+    textColor: "{colors.text-primary}"
+    typography: "{typography.data}"
+    rounded: "{rounded.control}"
+    padding: "{spacing.md}"
+---
+
+## Overview
+
+Space Junk should feel like an observatory at night: measured, quiet, readable, and useful. The selected reference is `design/dashboard-concepts/mission-desk-globe.png`. It is a visual study, not a source of actual NASA data or an exact measurement. The values below are implementation choices matched to its appearance.
+
+The dashboard has five panels: Astronomy Picture of the Day (APOD), Near-Earth Objects (NeoWs), Space Weather (DONKI), Earth Events (EONET), and ISS Tracker. APOD is the largest visual anchor. The two Earth-focused panels are distinct: EONET uses a flat event map; ISS uses an Earth globe. Use the current project contract for data and state behavior.
+
+## Colors
+
+The background is nearly black with a blue-green cast. Panels are dark slate glass, not pale or milky. Primary text is soft white; secondary and muted text are cool gray-blue. The palette values in the front matter are opaque hex colors. Opacity for glass, borders, and decorative effects is specified separately below.
+
+The `primary` and `accent` tokens share the same cyan. Use it sparingly for panel-heading dashes, interactive focus, a live indicator, map markers, and selected meaningful data. A short underline or a small dot is enough. Normal body copy, table values, borders, and entire panel backgrounds are not cyan. Use `warning` for a warning glyph and `error` for an error glyph when distinction helps; pair both with explicit text. Empty states use muted text and a muted glyph, not a cyan success indicator. Never communicate state by color alone.
+
+Set ordinary text contrast to at least 4.5:1 and large text to at least 3:1 against the actual composited background. Essential non-text indicators and focus boundaries need at least 3:1 against adjacent colors. Test over the lightest imagery allowed underneath glass; add an opaque backing or dark overlay where needed. Decorative borders, noise, and stars need not serve as state indicators.
+
+## Typography
+
+Use [IBM Plex Mono](https://fonts.google.com/specimen/IBM+Plex+Mono), a free, open-source Google Font, throughout; its restrained, technical forms approximate the reference. Load weights 400 and 500 with `next/font/google`; fall back to `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`. Do not assume the generated reference uses this exact font.
+
+Use the front-matter type styles as the source of truth. Panel headings and short metadata labels may be uppercase; keep descriptions, titles, error details, and action labels in normal sentence case. Use tabular figures and right-align comparable numeric columns. Keep labels at least 12px and body copy at least 14px. Avoid letter-spaced long paragraphs and all-caps explanatory text.
+
+## Layout
+
+At desktop widths of 1200px and above, use a 12-column grid with 20px gutters and 32px outer margins. The first row has APOD across 8 columns; NeoWs and DONKI stack in the remaining 4. The second row has EONET and ISS at 6 columns each. Align outer panel edges and keep 20px between stacked panels. The APOD image occupies about 68% of its panel width on desktop, with the title and explanation in the remaining area; crop with `object-fit: cover` without obscuring text. On a 1440px viewport, target roughly 360px for the hero row and 270px for the map row; allow content to increase heights.
+
+Use a 4px base spacing rhythm. Panel padding is 24px on desktop and 16px on narrow screens. Use 8px between related labels and values, 16px between content groups, and 24px between major sections. In tables, use a minimum 40px row height with a 1px divider; keep units and dates legible rather than compressing columns.
+
+From 768px to 1199px, use two equal columns: APOD spans both, NeoWs and DONKI share a row, then EONET and ISS share a row. Below 768px, use one column in that reading order; place the APOD image above its text. Use 16px page gutters and gaps, avoid page-level horizontal scrolling, and let dense data wrap or scroll inside its own labeled region. Maps and the globe must retain a usable height of at least 200px. Text must remain readable at 200% zoom.
+
+## Elevation & Depth
+
+Apply this concrete glass treatment to each main panel:
+
+```css
+.panel {
+  background: rgb(16 32 37 / 82%); /* #102025 at 0.82 opacity */
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgb(54 84 93 / 75%); /* #36545D at 0.75 opacity */
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgb(145 206 211 / 6%),
+              0 8px 24px rgb(0 0 0 / 16%);
+}
+@supports not ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+  .panel { background: #101F24; }
+}
+```
+
+The upper inset highlight is the only inner glow: 6% opacity, no spreading cyan halo. Avoid bright rims, neon bloom, or strong shadows. The border separates the panel from the background without implying interactivity. Keep the APOD image crisp rather than applying backdrop blur to it.
+
+Behind the grid, use a dark observatory landscape over `background` fading to `background-deep`. Keep the silhouette and sparse, tiny sky points subordinate to the panels. Keep all decorative layers behind content, noninteractive, and hidden from assistive technology. Do not depend on decorative imagery to make the glass treatment legible.
+
+## Shapes
+
+Panels have a 14px radius, controls 6px, and markers are circular. Use clean 1px dividers in `divider`; keep interior charts and maps inside the parent panel rather than adding a second border around every item. Favor short horizontal rules, small dots, and simple geometric marks over ornamental frames.
+
+## Motion & Micro-interaction
+
+Keep the panels visually still. In the background, let the faint stars drift slowly and let one short meteor pass roughly every 20 seconds. Use the 150ms feedback token for hover, focus, and retry feedback, without shifting layout. A live indicator can be static. Do not continuously pulse markers or rotate the globe automatically. Under `prefers-reduced-motion: reduce`, remove nonessential transitions and animation. Provide visible keyboard focus with a 2px `focus` outline and 2px offset; provide a 44px minimum interactive target even when its visible icon is smaller.
+
+## Voice & Content Strategy
+
+Use concise, factual, calm labels and real units. Identify data timestamps and time zones when relevant. Never present placeholder or illustrative values as live data. Report provider, network, parsing, schema, and rate-limit failures as the distinct causes available from the data layer. Refer to `CONTRACT.md` and `PLAN.md` for required state text and the five feeds; visual design never overrides the panel contract.
+
+## Components
+
+**Header.** Show the Space Junk wordmark beside a slowly rotating Earth, with the descriptor `Earth Mission-Control Dashboard` and a clock formatted in the viewer's browser locale and time zone. Include the time zone in the clock. Keep the globe still under `prefers-reduced-motion: reduce`. The decorative Earth texture uses [Blue Marble imagery](https://svs.gsfc.nasa.gov/2915/), credited to NASA/Goddard Space Flight Center Scientific Visualization Studio, with data courtesy of Reto Stockli (NASA/GSFC) and NASA's Earth Observatory.
+
+**Panel frame.** Each panel has one heading row, a short 16px cyan dash before the heading, and optional muted source or freshness text aligned opposite. Keep the heading and state visible while content loads or fails. Use the glass treatment and spacing above.
+
+**APOD.** Lead with the supplied astronomy image when available; keep the title, date, and readable explanation on the glass surface. A valid item may lack an image or explanation: preserve the item and show the available information. Respect the source's media type and article link.
+
+**NeoWs and DONKI.** Display compact rows or tables with explicit units. In DONKI, keep usable events visible when a separate feed fails and show that feed's specific error. Do not decorate every datum with cyan.
+
+**EONET.** Use a dark, flat geographic map with muted land, dark water, and small cyan event markers. Accompany markers with readable event information and accessible labels. A valid empty response displays no markers.
+
+**ISS Tracker.** Use a dark, three-dimensional Earth globe inside the panel, with one small cyan marker for a current valid position and a compact list of latitude, longitude, altitude, and other available fields. The globe is a map visualization, not a decorative background; provide accessible text for the current position. Use MapLibre GL JS per `AGENTS.md`. An orbit trail is optional only when supported by real trajectory data; do not infer a path from a single position. For a last-known point, use 35% marker opacity, a timestamp, and the contract's stale labels; with no prior point, show no marker.
+
+**Loading and states.** Preserve panel dimensions with quiet skeletons using `surface-raised`, without flashing or a looping shimmer. Use one compact, single-color vector glyph beside a visible state label: a 16px icon on a 16px square grid, approximately 1.5px stroke, rounded joins, and no gradient, background disc, tiny detail, or emoji. Use `currentColor` and a single path color per icon; decorative icons have `aria-hidden="true"` because their adjacent text supplies meaning. A live state may use a simple cyan dot; empty uses a muted outline circle; errors use a restrained error-colored outlined triangle with a simple exclamation mark; a rate-limit warning uses the warning color and a simple pause glyph. Glyphs supplement text, never replace it.
+
+For NeoWs, successful no-results show `EMPTY SKY`, `LIVE`, and the selected date band; rate limits show `DATA PAUSED`, `RATE LIMIT REACHED`, and a reliable reset time with timezone or `RESET TIME UNAVAILABLE`. ISS successful no-position and failed-request states follow `CONTRACT.md`: failed requests show the specific error and a labeled Retry action, never a signal-loss label. Empty, stale, and error states must remain distinct across all panels. Announce errors accessibly without repeatedly interrupting users during refresh.
+
+**Controls.** Retry and other necessary actions use sentence-case labels, `surface-raised`, a 1px `border` outline, 6px corners, and visible focus. Do not make the whole panel look clickable when only a link or button is interactive.
+
+## Do's and Don'ts
+
+- Do preserve the five-panel hierarchy and restrained cyan accents.
+- Do prefer legible data, clear units, actual timestamps, and descriptive state text.
+- Do retain source-specific error details and valid empty results.
+- Don't use neon, sci-fi HUD ornament, excessive glow, or oversized status icons.
+- Don't let decorative stars or imagery reduce text contrast, and don't treat the generated mockup's sample data as a live feed.
