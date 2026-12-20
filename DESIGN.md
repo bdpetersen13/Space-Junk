@@ -92,7 +92,7 @@ components:
 
 Space Junk should feel like an observatory at night: measured, quiet, readable, and useful. The selected reference is `design/dashboard-concepts/mission-desk-globe.png`. It is a visual study, not a source of actual NASA data or an exact measurement. The values below are implementation choices matched to its appearance.
 
-The dashboard has five panels: Astronomy Picture of the Day (APOD), Near-Earth Objects (NeoWs), Space Weather (DONKI), Earth Events (EONET), and ISS Tracker. APOD is the largest visual anchor. The two Earth-focused panels are distinct: EONET uses a flat event map; ISS uses an Earth globe. Use the current project contract for data and state behavior.
+The dashboard has five panels: Astronomy Picture of the Day (APOD), Near-Earth Objects (NeoWs), Space Weather (DONKI), Earth Events (EONET), and ISS Tracker. APOD is the largest visual anchor. Earth Events uses a flat map on the dashboard and a globe in the expanded view. ISS Tracker shows a globe in both views. Use the current project contract for data and state behavior.
 
 ## Colors
 
@@ -110,11 +110,11 @@ Use the front-matter type styles as the source of truth. Panel headings and shor
 
 ## Layout
 
-At desktop widths of 1200px and above, use a 12-column grid with 20px gutters and 32px outer margins. The first row has APOD across 8 columns; NeoWs and DONKI stack in the remaining 4. The second row has EONET and ISS at 6 columns each. Align outer panel edges and keep 20px between stacked panels. The APOD image occupies about 68% of its panel width on desktop, with the title and explanation in the remaining area; crop with `object-fit: cover` without obscuring text. On a 1440px viewport, target roughly 360px for the hero row and 270px for the map row; allow content to increase heights.
+At desktop widths of 1200px and above, use a 12-column grid with 20px gutters and 32px outer margins. The first row has APOD across 8 columns and NeoWs across 4, at matching heights. The second row has EONET and ISS at 6 columns each. DONKI spans all 12 columns on the bottom row. Align outer panel edges and keep 20px between stacked panels. The APOD image occupies about 68% of its panel width on desktop, with the title and explanation in the remaining area; crop with `object-fit: cover` without obscuring text. On a 1440px viewport, target roughly 360px for the hero row and 270px for the map row; allow content to increase heights.
 
 Use a 4px base spacing rhythm. Panel padding is 24px on desktop and 16px on narrow screens. Use 8px between related labels and values, 16px between content groups, and 24px between major sections. In tables, use a minimum 40px row height with a 1px divider; keep units and dates legible rather than compressing columns.
 
-From 768px to 1199px, use two equal columns: APOD spans both, NeoWs and DONKI share a row, then EONET and ISS share a row. Below 768px, use one column in that reading order; place the APOD image above its text. Use 16px page gutters and gaps, avoid page-level horizontal scrolling, and let dense data wrap or scroll inside its own labeled region. Maps and the globe must retain a usable height of at least 200px. Text must remain readable at 200% zoom.
+From 768px to 1199px, give APOD and NeoWs their own full-width rows, place EONET and ISS side by side in equal columns, and place DONKI full-width below them. Below 768px, stack APOD, NeoWs, EONET, ISS, and DONKI in that order. Place the APOD image above its text. Use 16px page gutters and gaps, avoid page-level horizontal scrolling, and let dense data wrap or scroll inside its own labeled region. Maps and the globe must retain a usable height of at least 200px. Text must remain readable at 200% zoom.
 
 ## Elevation & Depth
 
@@ -159,9 +159,11 @@ Use concise, factual, calm labels and real units. Identify data timestamps and t
 
 **APOD.** Lead with the supplied astronomy image when available; keep the title, date, and readable explanation on the glass surface. A valid item may lack an image or explanation: preserve the item and show the available information. Respect the source's media type and article link.
 
-**NeoWs and DONKI.** Display compact rows or tables with explicit units. In DONKI, keep usable events visible when a separate feed fails and show that feed's specific error. Do not decorate every datum with cyan.
+**NeoWs and DONKI.** Display compact rows or tables with explicit units. Show as many complete NeoWs rows as fit in the dashboard panel and link the remaining count to the expanded list. In DONKI, keep usable events visible when a separate feed fails and show that feed's specific error. Do not decorate every datum with cyan.
 
-**EONET.** Use a dark, flat geographic map with muted land, dark water, and small cyan event markers. Accompany markers with readable event information and accessible labels. A valid empty response displays no markers.
+Give the geomagnetic Kp gauge the largest graphic in the Space Weather panel. Use cyan for Quiet, amber for Active, and muted red for Storm. Increase the current arc's stroke weight and add an inner arc in the higher bands. For stale data, mute all three tracks and pair the last observed time with the hourglass icon.
+
+**EONET.** Use a dark, flat geographic map on the dashboard with muted land and dark water. Use the wildfire, severe storm, volcano, and iceberg icons for their event categories and a neutral marker for everything else. Show the open-event count and a keyboard-accessible event selector. The expanded globe fills the panel until an event is selected, then displays only that event’s details. The expanded event selector appears on keyboard focus. A valid empty response shows the Earth Events mission patch and an empty-state label.
 
 **ISS Tracker.** Use a dark, three-dimensional Earth globe inside the panel, with one small cyan marker for a current valid position and a compact list of latitude, longitude, altitude, and other available fields. The globe is a map visualization, not a decorative background; provide accessible text for the current position. Use MapLibre GL JS per `AGENTS.md`. An orbit trail is optional only when supported by real trajectory data; do not infer a path from a single position. For a last-known point, use 35% marker opacity, a timestamp, and the contract's stale labels; with no prior point, show no marker.
 

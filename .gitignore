@@ -19,3 +19,7 @@ test-results/
 # codex
 .codex/sessions
 .codex/*.jsonl
+/.codex/visualizations/
+
+# Playwright CLI artifacts
+/.playwright-cli/

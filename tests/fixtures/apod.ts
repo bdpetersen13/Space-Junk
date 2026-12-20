@@ -53,6 +53,23 @@ export const test = base.extend<{ apod: ApodFixture }>({
     let response: FixtureReply = json([imageArticle]);
     const requests: string[] = [];
     const upstream = createServer((request, reply) => {
+      if (request.url?.startsWith("/iss/")) {
+        reply.writeHead(200, { "Content-Type": "application/json" }).end("{}");
+        return;
+      }
+      if (request.url?.startsWith("/neo/")) {
+        reply.writeHead(200, { "Content-Type": "application/json" })
+          .end('{"element_count":0,"near_earth_objects":{}}');
+        return;
+      }
+      if (request.url?.startsWith("/gst/")) {
+        reply.writeHead(200, { "Content-Type": "application/json" }).end("[]");
+        return;
+      }
+      if (request.url?.startsWith("/eonet/")) {
+        reply.writeHead(200, { "Content-Type": "application/json" }).end('{"type":"FeatureCollection","features":[]}');
+        return;
+      }
       requests.push(request.url ?? "");
       const result = typeof response === "function" ? response(request.url ?? "") : response;
       if (result === "disconnect") {
@@ -73,6 +90,10 @@ export const test = base.extend<{ apod: ApodFixture }>({
         env: {
           ...process.env,
           APOD_API_URL: `http://127.0.0.1:${port}/apod-basic/${randomUUID()}`,
+          ISS_API_URL: `http://127.0.0.1:${port}/iss/${randomUUID()}`,
+          NEOWS_API_URL: `http://127.0.0.1:${port}/neo/${randomUUID()}`,
+          DONKI_GST_API_URL: `http://127.0.0.1:${port}/gst/${randomUUID()}`,
+          EONET_API_URL: `http://127.0.0.1:${port}/eonet/${randomUUID()}`,
           NASA_API_KEY: "fixture-secret",
         },
       },

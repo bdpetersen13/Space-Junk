@@ -1,0 +1,212 @@
+:global([data-panel="eonet"]:is([data-state="ready"], [data-state="empty"])) {
+  --panel-patch: none;
+}
+
+.explorer {
+  display: grid;
+  grid-template: minmax(208px, 1fr) auto / minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+.viewport {
+  position: relative;
+  min-width: 0;
+  isolation: isolate;
+  overflow: hidden;
+  background: #102025;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+}
+
+.map :global(.maplibregl-ctrl-group) {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+
+.map :global(.maplibregl-ctrl-group) button { width: 44px; height: 44px; }
+.map :global(.maplibregl-ctrl-group) button + button { border-color: var(--border); }
+.map :global(.maplibregl-ctrl-group) button:hover { background: var(--surface-raised); }
+.map :global(.maplibregl-ctrl-icon) { filter: invert(1); }
+.map :global(.maplibregl-canvas):focus-visible { outline-offset: -3px; }
+
+.map :global(.maplibregl-ctrl.maplibregl-ctrl-attrib) {
+  margin: 8px;
+  padding: 4px 8px;
+  border-radius: var(--radius-control);
+  background: var(--background-deep);
+  color: var(--text-secondary);
+  font: 12px/1.4 var(--font-plex-mono), monospace;
+}
+
+.loading,
+.mapMessage {
+  display: grid;
+  place-items: center;
+  padding: 16px var(--panel-padding);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.mapMessage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.compact {
+  display: grid;
+  gap: 8px;
+  padding: 8px var(--panel-padding);
+  border-top: 1px solid var(--divider);
+}
+
+.compact label { min-width: 0; }
+
+.compact select,
+.keyboardPicker select {
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.keyboardPicker {
+  position: absolute;
+  z-index: 1;
+  inset: 12px auto auto 12px;
+  width: min(320px, calc(100% - 80px));
+}
+
+.keyboardPicker:not(:focus-within) {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.details {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.details :is(h2, h3) {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.detailsHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.close {
+  flex: 0 0 44px;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.close:hover { background: var(--surface-raised); }
+
+.metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.details a {
+  justify-self: start;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--accent-soft);
+  text-underline-offset: 3px;
+}
+
+.sidebar {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+  border-left: 1px solid var(--divider);
+}
+
+.empty {
+  display: grid;
+  grid-template-columns: auto minmax(0, max-content);
+  align-items: center;
+  justify-content: center;
+  align-content: center;
+  gap: 12px;
+  padding: 16px var(--panel-padding);
+  color: var(--text-secondary);
+}
+
+.empty img {
+  width: 80px;
+  height: auto;
+}
+
+.empty :is(h2, h3) {
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.empty p { margin-top: 4px; font-size: 12px; }
+
+:global([data-panel="eonet"][data-view="expanded"]) .explorer {
+  position: relative;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  block-size: max(460px, calc(100dvh - 212px));
+}
+
+@media (min-width: 768px) {
+  :global([data-panel="eonet"][data-view="expanded"]) .explorer:has(> .sidebar) {
+    grid-template-columns: minmax(0, 1fr) minmax(248px, 310px);
+  }
+}
+
+:global([data-panel="eonet"][data-view="expanded"]) .empty {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 16px;
+  padding-bottom: 48px;
+  text-align: center;
+}
+
+:global([data-panel="eonet"][data-view="expanded"]) .empty img { width: 140px; }
+:global([data-panel="eonet"][data-view="expanded"]) .empty h2 { font-size: 20px; }
+
+@media (max-width: 767px) {
+  :global([data-panel="eonet"][data-view="expanded"]) .explorer {
+    grid-template: minmax(320px, 52dvh) auto / minmax(0, 1fr);
+    block-size: auto;
+  }
+
+  .sidebar {
+    overflow: visible;
+    border-left: 0;
+    border-top: 1px solid var(--divider);
+  }
+}

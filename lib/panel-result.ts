@@ -1,8 +1,10 @@
 export type PanelError = {
   status: "error";
-  kind: "request" | "http" | "parse" | "schema" | "rate_limit";
   detail: string;
-};
+} & (
+  | { kind: "request" | "http" | "parse" | "schema" }
+  | { kind: "rate_limit"; retryAt?: number }
+);
 
 export type PanelResult<T> =
   | { status: "ready"; data: T }
