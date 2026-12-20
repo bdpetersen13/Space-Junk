@@ -1,0 +1,200 @@
+.tracker {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-template: minmax(200px, 1fr) auto / minmax(0, 1fr);
+}
+
+.viewport {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, var(--background), var(--background-deep));
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+}
+
+.map :global(.maplibregl-ctrl-group) {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+
+.map :global(.maplibregl-ctrl-group) button {
+  width: 44px;
+  height: 44px;
+}
+
+.map :global(.maplibregl-ctrl-group) button + button { border-color: var(--border); }
+.map :global(.maplibregl-ctrl-group) button:hover { background: var(--surface-raised); }
+.map :global(.maplibregl-ctrl-icon) { filter: invert(1); }
+.map :global(.maplibregl-ctrl.maplibregl-ctrl-attrib) {
+  margin: 8px;
+  padding: 4px 8px;
+  border-radius: var(--radius-control);
+  background: var(--background-deep);
+  color: var(--text-secondary);
+  font: 12px/1.4 var(--font-plex-mono), monospace;
+}
+.map :global(.maplibregl-canvas):focus-visible { outline-offset: -3px; }
+
+.marker {
+  width: 36px;
+  height: 36px;
+  pointer-events: none;
+}
+
+.marker img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 2px var(--background-deep));
+}
+
+.marker[data-visibility="daylight"] img {
+  filter: sepia(1) saturate(2.8) hue-rotate(128deg) drop-shadow(0 1px 2px var(--background-deep));
+}
+
+.marker[data-visibility="eclipsed"] img {
+  filter: sepia(1) saturate(3.2) hue-rotate(186deg) brightness(0.82) drop-shadow(0 1px 2px var(--background-deep));
+}
+
+.marker[data-visibility="stale"] img { filter: grayscale(1); }
+
+.legend {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: var(--radius-control);
+  background: var(--background-deep);
+  color: var(--text-secondary);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.legend span {
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.telemetry {
+  align-content: center;
+  container-type: inline-size;
+  display: grid;
+  gap: 8px;
+  padding: 8px var(--panel-padding) 12px;
+  border-top: 1px solid var(--divider);
+}
+
+.live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.liveLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: uppercase;
+}
+
+.liveLabel::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  content: "";
+}
+
+.readout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  column-gap: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.readout > div { padding-block: 4px; }
+.readout dt { color: var(--text-secondary); font-size: 12px; }
+.readout dd { margin: 0; color: var(--text-primary); font-size: 14px; font-weight: 500; }
+.readout time { font-size: 12px; overflow-wrap: anywhere; }
+
+.signalLoss {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.stateIcon { flex: 0 0 auto; object-fit: contain; }
+.signalLoss .stateIcon { filter: grayscale(1); }
+.signalTitle { font-weight: 500; text-transform: uppercase; }
+.timestamp { margin-top: 4px; }
+.timestamp time { display: block; color: var(--text-muted); }
+
+.loading,
+.mapUnavailable {
+  display: grid;
+  min-height: 200px;
+  place-items: center;
+  padding: var(--panel-padding);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.mapUnavailable { position: absolute; inset: 0; }
+
+@container (min-width: 440px) {
+  .readout { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1160px) {
+  :global([data-view="dashboard"]) .tracker {
+    grid-template: minmax(224px, 1fr) / minmax(0, 1fr) minmax(216px, 40%);
+  }
+
+  :global([data-view="dashboard"]) .telemetry {
+    padding-inline: 16px;
+    border-top: 0;
+    border-left: 1px solid var(--divider);
+  }
+
+  :global([data-view="dashboard"]) .readout { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
+  :global([data-view="dashboard"]) .readout > div {
+    border-top: 1px solid var(--divider);
+  }
+}
+
+:global([data-panel="iss"][data-view="expanded"]):has(.tracker) {
+  min-height: max(430px, calc(100dvh - 108px));
+  overflow: hidden;
+}
+
+:global([data-panel="iss"][data-view="expanded"]):has(.tracker) > :global(.panel-header) { min-height: 56px; }
+:global([data-panel="iss"]):has(.tracker) { --panel-patch: none; }
+:global([data-view="expanded"]) .tracker { grid-template-rows: minmax(280px, 1fr) auto; }
+
+@media (min-width: 768px) {
+  :global([data-view="expanded"]) .telemetry {
+    grid-template-columns: minmax(92px, auto) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 24px;
+  }
+}

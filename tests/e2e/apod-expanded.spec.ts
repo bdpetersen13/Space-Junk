@@ -41,7 +41,11 @@ test("opens APOD from its title with larger uncropped media and the full explana
   await page.getByRole("link", { name: "Back to dashboard" }).click();
   await expect(page).toHaveURL(`${apod.url}/`);
   await expect(page.locator(panelSelector)).toHaveAttribute("data-view", "dashboard");
-  await expect(page.locator('[data-state="placeholder"]')).toHaveCount(4);
+  await expect(page.locator('[data-state="placeholder"]')).toHaveCount(0);
+  await expect(page.locator('[data-panel="neows"][data-state="empty"]')).toBeVisible();
+  await expect(page.locator('[data-panel="donki"][data-state="empty"]')).toBeVisible();
+  await expect(page.locator('[data-panel="eonet"][data-state="empty"]')).toBeVisible();
+  await expect(page.locator('[data-panel="iss"][data-state="empty"]')).toBeVisible();
 });
 
 test("preserves the selected date through expansion, day navigation and return", async ({ page, apod }) => {
@@ -88,19 +92,28 @@ for (const { kind, response } of [
 ] as const) {
   test(`keeps the expanded ${kind} failure distinct and retries the selected date`, async ({ page, apod }) => {
     apod.reply(response);
-    await page.goto(`${apod.url}/panels/apod?apod=2026-12-05`);
+    await page.goto(`${apod.url}/?apod=2026-12-05`);
     const panel = page.locator(panelSelector);
+    await expect(panel.locator("[data-error-kind]")).toHaveAttribute("data-error-kind", kind);
+    const initialRequests = apod.requests.length;
+
+    await panel.getByRole("link", { name: "APOD", exact: true }).click();
     await expect(panel).toHaveAttribute("data-view", "expanded");
     await expect(panel).toHaveAttribute("data-state", "error");
     await expect(panel.locator("[data-error-kind]")).toHaveAttribute("data-error-kind", kind);
     await expect(panel.getByRole("alert")).toBeVisible();
     await expect(panel.getByRole("alert").getByRole("heading", { level: 2 })).toBeVisible();
     await expect(panel.getByRole("navigation").locator("time")).toHaveText("2026-12-05");
+    await page.reload();
+    await expect(panel.locator("[data-error-kind]")).toHaveAttribute("data-error-kind", kind);
+    expect(apod.requests).toHaveLength(initialRequests);
+
     apod.reply(json([imageArticle]));
     await panel.getByRole("button", { name: "Retry" }).click();
     await expect(panel).toHaveAttribute("data-state", "ready");
     await expect(panel.getByRole("heading", { name: imageArticle.title })).toBeVisible();
     await expect(page).toHaveURL(`${apod.url}/panels/apod?apod=2026-12-05`);
+    expect(apod.requests).toHaveLength(initialRequests + 1);
   });
 }
 

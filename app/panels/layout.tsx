@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { DashboardRefresh } from "@/components/dashboard/dashboard-refresh.client";
 import { ObservatoryBackground } from "@/components/dashboard/observatory-background";
@@ -19,7 +18,7 @@ export default function ExpandedPanelsLayout({ children }: { children: ReactNode
       <ObservatoryBackground />
       <DashboardRefresh />
       <header className="expanded-topbar">
-        <Suspense fallback={<Link href="/" className="expanded-back">{backLabel}</Link>}>
+        <Suspense fallback={<span className="expanded-back" aria-hidden="true" />}>
           <PanelViewLink href="/" className="expanded-back">{backLabel}</PanelViewLink>
         </Suspense>
         <p className="expanded-wordmark">

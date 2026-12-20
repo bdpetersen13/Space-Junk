@@ -34,16 +34,16 @@ function ApodFrame({ state, children, navigation, view }: {
 
 export function ApodLoading({ view }: { view?: PanelView }) {
   return (
-    <ApodFrame state="loading" view={view}>
-      <div className="apod-content">
-        <div className="apod-media skeleton" aria-hidden="true" />
-        <div className="apod-copy apod-skeleton" role="status">
-          <span className="sr-only">Loading Astronomy Picture of the Day</span>
-          <span className="skeleton" aria-hidden="true" />
-          <span className="skeleton" aria-hidden="true" />
-          <span className="skeleton" aria-hidden="true" />
-          <span className="skeleton" aria-hidden="true" />
-        </div>
+    <ApodFrame
+      state="loading"
+      view={view}
+      navigation={<div className="apod-navigation" aria-hidden="true" />}
+    >
+      <div className="panel-state apod-skeleton" role="status">
+        <span className="sr-only">Loading Astronomy Picture of the Day</span>
+        <span aria-hidden="true" />
+        <span aria-hidden="true" />
+        <span aria-hidden="true" />
       </div>
     </ApodFrame>
   );

@@ -16,7 +16,11 @@ test("renders the APOD image and five-slot shell and caches repeat visits", asyn
   await expect(panel.getByRole("img", { name: imageArticle.alt })).toBeVisible();
   await expect(panel.getByText("M101 is a spiral galaxy in Ursa Major.")).toBeVisible();
   await expect(panel.getByRole("link", { name: "Open on NASA" })).toHaveAttribute("href", imageArticle.permalink);
-  await expect(page.locator('[data-state="placeholder"]')).toHaveCount(4);
+  await expect(page.locator('[data-state="placeholder"]')).toHaveCount(0);
+  await expect(page.locator('[data-panel="neows"][data-state="empty"]')).toBeVisible();
+  await expect(page.locator('[data-panel="donki"][data-state="empty"]')).toBeVisible();
+  await expect(page.locator('[data-panel="eonet"][data-state="empty"]')).toBeVisible();
+  await expect(page.locator('[data-panel="iss"][data-state="empty"]')).toBeVisible();
   expect(await response?.text()).not.toContain("fixture-secret");
   expect(apod.requests).toHaveLength(1);
   expect(apod.requests[0]).toMatch(/\?per_page=1$/);
