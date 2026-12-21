@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test:e2e": "npm run build && playwright test"
+    "test:unit": "playwright test --project=unit",
+    "test:e2e": "npm run build && playwright test --project=e2e"
   },
   "dependencies": {
     "maplibre-gl": "^6.23.0",

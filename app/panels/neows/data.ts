@@ -1,10 +1,9 @@
 import "server-only";
 import type { PanelError, PanelResult } from "@/lib/panel-result";
 import { fetchJson } from "@/lib/server/fetch-json";
+import type { DateBand } from "@/lib/sources/neows/dates";
 
 export const neoCacheTag = "neows-feed";
-
-type DateBand = { start: string; end: string };
 
 export type CloseApproach = {
   name: string;
@@ -21,12 +20,6 @@ const schemaError: PanelError = {
   kind: "schema",
   detail: "NASA NeoWs returned an unexpected response format.",
 };
-
-export function getNeoDateBand(start: string): DateBand {
-  const end = new Date(`${start}T00:00:00Z`);
-  end.setUTCDate(end.getUTCDate() + 6);
-  return { start, end: end.toISOString().slice(0, 10) };
-}
 
 function record(value: unknown): Record<string, unknown> | undefined {
   if (value && typeof value === "object" && !Array.isArray(value)) {

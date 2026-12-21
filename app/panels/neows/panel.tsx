@@ -5,7 +5,8 @@ import { RetryButton } from "@/components/dashboard/retry-button.client";
 import type { PanelError } from "@/lib/panel-result";
 import { ApproachPreview } from "./approach-preview.client";
 import { retryNeo } from "./actions";
-import { getNeoApproaches, getNeoDateBand, type CloseApproach } from "./data";
+import { getNeoDateBand } from "@/lib/sources/neows/dates";
+import { getNeoApproaches, type CloseApproach } from "./data";
 import styles from "./neows.module.css";
 
 const frame = { id: "neows", title: "Near-Earth Objects", expandedHref: "/panels/neows" };

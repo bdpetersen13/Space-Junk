@@ -1,7 +1,10 @@
 import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
-  testDir: "./tests/e2e",
+  projects: [
+    { name: "e2e", testDir: "./tests/e2e" },
+    { name: "unit", testDir: "./tests/unit" },
+  ],
   workers: 1,
   use: {
     trace: "retain-on-failure",
