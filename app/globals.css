@@ -78,7 +78,8 @@ h1, h2, h3, p { margin: 0; }
   gap: 16px;
 }
 
-.dashboard-brand h1 {
+.dashboard-brand h1,
+.dashboard-brand .dashboard-name {
   font-size: 24px;
   font-weight: 500;
   line-height: 1.2;
@@ -143,6 +144,17 @@ h1, h2, h3, p { margin: 0; }
   display: grid;
   gap: var(--grid-gap);
   grid-template-columns: minmax(0, 1fr);
+}
+
+.console-grid {
+  display: grid;
+  gap: var(--grid-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 768px) {
+  .console-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  :where(.console-grid) > * { grid-column: 1 / -1; }
 }
 
 .dashboard-grid > [data-panel="neows"] {
@@ -550,7 +562,8 @@ h1, h2, h3, p { margin: 0; }
   .dashboard-header { grid-template-columns: auto minmax(0, 1fr) auto; }
   .dashboard-descriptor { grid-column: auto; }
   .local-clock { grid-column: 3; grid-row: 1; justify-content: flex-end; }
-  .dashboard-brand h1 { padding-left: 16px; border-left: 1px solid var(--border); }
+  .dashboard-brand h1,
+  .dashboard-brand .dashboard-name { padding-left: 16px; border-left: 1px solid var(--border); }
   [data-panel="apod"] .panel-header p { padding-left: 0; }
   [data-panel="apod"] .panel-header p::before {
     margin-right: 10px;
