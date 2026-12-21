@@ -11,8 +11,17 @@ Glassmorphic NASA dashboard — 5 live panels, read-only, no user data stored.
 
 ## Structure
 - Panels — one directory per panel under `app/panels/<name>`
+- Consoles — `app/consoles/<slug>/page.tsx` composes panels using the shared console shell
 - Data — fetch in Server Components with NASA key; never reach client
 - Visuals — source values from `DESIGN.md` once it exists
+
+## Upstream data
+
+- Put shared provider adapters in `lib/server/sources/<provider>.ts` and pure parsers in `lib/sources/` without a `server-only` import.
+- Reduce large responses inside `fetchSource`'s `select`. Next's data cache refuses entries over 2 MB.
+- Respect the cache intervals, timeouts, and retry rules in `lib/server/politeness.ts`. Never call CelesTrak or Launch Library 2 from the browser, in tests, or in loops.
+- Give each source a server-only base URL override and register it in `tests/e2e/support/sources.ts`.
+- Leave Cache Components disabled so public Route Handlers can use segment-level `revalidate`.
 
 ## Panel Contract
 - 'ready' - usable data

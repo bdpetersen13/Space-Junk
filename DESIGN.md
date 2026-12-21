@@ -21,6 +21,16 @@ colors:
   focus: "#9EEBF0"
   map-land: "#385059"
   map-water: "#102025"
+  orbit-payload: "#91CED3"
+  orbit-rocket-body: "#C9B48A"
+  orbit-debris: "#9AA7AD"
+  orbit-station: "#68D7DE"
+  orbit-unknown: "#5F767D"
+  aurora-low: "#1F5E4A"
+  aurora-high: "#8FE3B6"
+  scale-0: "#A2B5BA"
+  scale-minor: "#E3BD86"
+  scale-strong: "#E7A7A1"
 typography:
   wordmark:
     fontFamily: IBM Plex Mono
@@ -92,7 +102,7 @@ components:
 
 Space Junk should feel like an observatory at night: measured, quiet, readable, and useful. The selected reference is `design/dashboard-concepts/mission-desk-globe.png`. It is a visual study, not a source of actual NASA data or an exact measurement. The values below are implementation choices matched to its appearance.
 
-The dashboard has five panels: Astronomy Picture of the Day (APOD), Near-Earth Objects (NeoWs), Space Weather (DONKI), Earth Events (EONET), and ISS Tracker. APOD is the largest visual anchor. Earth Events uses a flat map on the dashboard and a globe in the expanded view. ISS Tracker shows a globe in both views. Use the current project contract for data and state behavior.
+The Overview is the home for Astronomy Picture of the Day (APOD) and the entry point to the specialized consoles. APOD stays the largest visual anchor. During the transition, the existing Near-Earth Objects (NeoWs), Space Weather (DONKI), Earth Events (EONET), and ISS Tracker panels appear on the home page until their consoles ship. Earth Events uses a flat map in the compact view and a globe in the expanded view. ISS Tracker shows a globe in both views. Use the current project contract for data and state behavior.
 
 ## Colors
 
@@ -102,6 +112,8 @@ The `primary` and `accent` tokens share the same cyan. Use it sparingly for pane
 
 Set ordinary text contrast to at least 4.5:1 and large text to at least 3:1 against the actual composited background. Essential non-text indicators and focus boundaries need at least 3:1 against adjacent colors. Test over the lightest imagery allowed underneath glass; add an opaque backing or dark overlay where needed. Decorative borders, noise, and stars need not serve as state indicators.
 
+Use the orbital palette for points and legend swatches. Pair each class with a label or shape and use the standard text tokens for class names. Check swatches against their backing. The `orbit-unknown` swatch needs an opaque `background` backing to meet 3:1. Use the aurora ramp for map fills, with opacity scaled by forecast probability. Pair it with a labeled probability legend and a visible outline where the boundary conveys information. Use scale tokens for labeled status chips on opaque `surface-fallback`.
+
 ## Typography
 
 Use [IBM Plex Mono](https://fonts.google.com/specimen/IBM+Plex+Mono), a free, open-source Google Font, throughout; its restrained, technical forms approximate the reference. Load weights 400 and 500 with `next/font/google`; fall back to `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`. Do not assume the generated reference uses this exact font.
@@ -110,11 +122,13 @@ Use the front-matter type styles as the source of truth. Panel headings and shor
 
 ## Layout
 
-At desktop widths of 1200px and above, use a 12-column grid with 20px gutters and 32px outer margins. The first row has APOD across 8 columns and NeoWs across 4, at matching heights. The second row has EONET and ISS at 6 columns each. DONKI spans all 12 columns on the bottom row. Align outer panel edges and keep 20px between stacked panels. The APOD image occupies about 68% of its panel width on desktop, with the title and explanation in the remaining area; crop with `object-fit: cover` without obscuring text. On a 1440px viewport, target roughly 360px for the hero row and 270px for the map row; allow content to increase heights.
+At desktop widths of 1200px and above, use a 12-column grid with 20px gutters and 32px outer margins. In the Overview, give APOD 8 columns and the Now stack 4 columns. Place console tiles below the hero row. The transition-period Panels section holds the existing compact panels as they move to their consoles. Until the Overview shell launches, the current dashboard places APOD and NeoWs in the hero row, EONET and ISS at 6 columns each, and DONKI across the bottom row.
+
+Each console uses a header with its patch, page heading, and one-line descriptor, followed by a 12-column panel grid and a linked source footer. Align outer panel edges and keep 20px between stacked panels. The APOD image occupies about 68% of its panel width on desktop, with the title and explanation in the remaining area. Crop with `object-fit: cover` without obscuring text. On a 1440px viewport, target roughly 360px for the hero row and 270px for compact map panels. Allow content to increase heights.
 
 Use a 4px base spacing rhythm. Panel padding is 24px on desktop and 16px on narrow screens. Use 8px between related labels and values, 16px between content groups, and 24px between major sections. In tables, use a minimum 40px row height with a 1px divider; keep units and dates legible rather than compressing columns.
 
-From 768px to 1199px, give APOD and NeoWs their own full-width rows, place EONET and ISS side by side in equal columns, and place DONKI full-width below them. Below 768px, stack APOD, NeoWs, EONET, ISS, and DONKI in that order. Place the APOD image above its text. Use 16px page gutters and gaps, avoid page-level horizontal scrolling, and let dense data wrap or scroll inside its own labeled region. Maps and the globe must retain a usable height of at least 200px. Text must remain readable at 200% zoom.
+From 768px to 1199px, give APOD a full-width row and use half-width or full-width console panels according to the content spec. Below 768px, use one column and collapse console navigation into a Consoles disclosure. Place the APOD image above its text. Use 16px page gutters and gaps, avoid page-level horizontal scrolling, and let dense data wrap or scroll inside its own labeled region. Maps and the globe must retain a usable height of at least 200px. Text must remain readable at 200% zoom.
 
 ## Elevation & Depth
 
@@ -173,9 +187,19 @@ For NeoWs, successful no-results show `EMPTY SKY`, `LIVE`, and the selected date
 
 **Controls.** Retry and other necessary actions use sentence-case labels, `surface-raised`, a 1px `border` outline, 6px corners, and visible focus. Do not make the whole panel look clickable when only a link or button is interactive.
 
+## Asset families
+
+| Family | Format and size | Treatment |
+| --- | --- | --- |
+| A. Mission patch | 512 × 512 WebP with transparent corners | Deep navy circular fill, steel-blue ring, pale-blue line art, one cyan accent, and sparse four-point stars. Keep text off the patch. |
+| B. Category marker | 200 × 200 PNG displayed at 32 or 64px | Navy disc, steel-blue ring, and one full-color glyph with about 22% padding. |
+| C. State illustration | 200 × 200 transparent PNG | Pale-blue outline art in a thin circle with one cyan or amber accent. |
+| D. UI glyph | Inline SVG on a 16 × 16 grid | Single-color `currentColor` outline, approximately 1.5px stroke, round caps and joins, and `aria-hidden="true"` when accompanied by a label. |
+| E. Map marker | 32px PNG plus 64px PNG at 2× | Monochrome line silhouette readable at 24px. Use 35% opacity for a stale position. |
+
 ## Do's and Don'ts
 
-- Do preserve the five-panel hierarchy and restrained cyan accents.
+- Do preserve the APOD-led Overview hierarchy and restrained cyan accents across consoles.
 - Do prefer legible data, clear units, actual timestamps, and descriptive state text.
 - Do retain source-specific error details and valid empty results.
 - Don't use neon, sci-fi HUD ornament, excessive glow, or oversized status icons.

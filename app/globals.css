@@ -15,6 +15,16 @@
   --warning: #e3bd86;
   --error: #e7a7a1;
   --focus: #9eebf0;
+  --orbit-payload: #91ced3;
+  --orbit-rocket-body: #c9b48a;
+  --orbit-debris: #9aa7ad;
+  --orbit-station: #68d7de;
+  --orbit-unknown: #5f767d;
+  --aurora-low: #1f5e4a;
+  --aurora-high: #8fe3b6;
+  --scale-0: var(--text-muted);
+  --scale-minor: var(--warning);
+  --scale-strong: var(--error);
   --radius-panel: 14px;
   --radius-control: 6px;
   --feedback: 150ms ease-out;

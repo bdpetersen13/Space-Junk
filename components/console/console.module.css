@@ -98,12 +98,13 @@
   border: 1px solid var(--divider);
   border-radius: var(--radius-control);
   padding: 4px 8px;
+  background: var(--surface-fallback);
   font-size: 12px;
 }
 
-.scale-0 { color: var(--scale-0, var(--text-muted)); }
-.scale-minor { color: var(--scale-minor, var(--warning)); }
-.scale-strong { color: var(--scale-strong, var(--error)); }
+.scale-0 { color: var(--scale-0); }
+.scale-minor { color: var(--scale-minor); }
+.scale-strong { color: var(--scale-strong); }
 
 @media (min-width: 768px) {
   .desktopLinks { display: block; }
