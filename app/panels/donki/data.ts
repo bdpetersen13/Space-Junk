@@ -36,6 +36,7 @@ export async function getGstReadings(now: Date): Promise<PanelResult<KpReadings>
   url.searchParams.set("endDate", now.toISOString().slice(0, 10));
   const result = await fetchJson(url, {
     source: "NASA DONKI GST",
+    provider: "donki",
     tag: gstCacheTag,
     revalidate: 300,
     expectedStatus: 200,

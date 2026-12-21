@@ -1,10 +1,12 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import type { PanelError } from "@/lib/panel-result";
-import { fitsCacheEntry, jsonByteLength, parseRetryAfter } from "@/lib/sources/http";
+import { canRetry, enforceMinRevalidate, fitsCacheEntry, jsonByteLength, parseRetryAfter, retryAllowedAt } from "@/lib/sources/http";
+import { providerPolicies, type Provider } from "./politeness";
 
 type RequestSourceOptions = {
   source: string;
+  provider?: Provider;
   mode?: "json" | "text";
   timeoutMs?: number;
   expectedStatus?: number;
@@ -14,6 +16,7 @@ type RequestSourceOptions = {
 type CacheOptions = RequestSourceOptions & {
   tag: string;
   revalidate: number;
+  revalidateOnRead?: boolean;
   maxCachedBytes?: number;
 };
 
@@ -25,7 +28,7 @@ export type FetchSourceOptions<T = unknown> = CacheOptions & (
   | { select?: undefined; selectVersion?: never }
 );
 
-type SourceError = PanelError & { retrievedAt: number };
+type SourceError = PanelError & { retrievedAt: number; retryAt?: number; nextAttemptAt?: number };
 type SourceResult<T> = { status: "ready"; data: T; retrievedAt: number } | SourceError;
 
 function rateLimitError(response: Response, source: string, receivedAt: number): SourceError {
@@ -62,16 +65,18 @@ export function requestSource(url: URL, options: RequestSourceOptions & { mode: 
 export function requestSource(url: URL, options: RequestSourceOptions): Promise<SourceResult<unknown>>;
 export async function requestSource(
   url: URL,
-  { source, mode = "json", timeoutMs = 8_000, expectedStatus, rateLimitCode }: RequestSourceOptions,
+  { source, provider, mode = "json", timeoutMs, expectedStatus, rateLimitCode }: RequestSourceOptions,
 ): Promise<SourceResult<unknown>> {
   const blocked = blockedOrigin(url);
   if (blocked) return blocked;
 
   try {
     // Under test, reject redirects to live providers before sending another request.
-    const checkRedirects = process.env.UPSTREAM_ALLOWLIST !== undefined && expectedStatus === undefined;
-    const redirect = checkRedirects || expectedStatus !== undefined ? "manual" : "follow";
-    const signal = AbortSignal.timeout(timeoutMs);
+    const requiredStatus = expectedStatus ?? (provider?.startsWith("celestrak") ? 200 : undefined);
+    const followRedirects = requiredStatus === undefined;
+    const checkRedirects = process.env.UPSTREAM_ALLOWLIST !== undefined && followRedirects;
+    const redirect = checkRedirects || !followRedirects ? "manual" : "follow";
+    const signal = AbortSignal.timeout(timeoutMs ?? (provider && providerPolicies[provider].defaultTimeoutMs) ?? 8_000);
     const init: RequestInit = { cache: "no-store", redirect, signal, headers: { "User-Agent": userAgent() } };
     let response = await fetch(url, init);
     if (checkRedirects) {
@@ -92,8 +97,11 @@ export async function requestSource(
     if (response.status === 429) return rateLimitError(response, source, retrievedAt);
 
     const httpError: SourceError | undefined =
-      !response.ok || (expectedStatus !== undefined && response.status !== expectedStatus)
-        ? { status: "error", kind: "http", detail: `${source} returned HTTP ${response.status}.`, retrievedAt }
+      !response.ok || (requiredStatus !== undefined && response.status !== requiredStatus)
+        ? {
+          status: "error", kind: "http", detail: `${source} returned HTTP ${response.status}.`, retrievedAt,
+          retryAt: parseRetryAfter(response.headers.get("retry-after"), retrievedAt),
+        }
         : undefined;
     if (httpError && (!rateLimitCode || mode === "text")) return httpError;
 
@@ -125,11 +133,12 @@ async function reduceForCache(url: URL, options: FetchSourceOptions): Promise<So
   const result = await requestSource(url, options);
   if (result.status === "error") return result;
 
-  let reduced = result;
+  let reduced: SourceResult<unknown> = result;
   if (options.select) {
     const selected = options.select(result.data);
-    if ("status" in selected) return { ...selected, retrievedAt: result.retrievedAt };
-    reduced = { ...result, data: selected.data };
+    reduced = "status" in selected
+      ? { ...selected, retrievedAt: result.retrievedAt }
+      : { ...result, data: selected.data };
   }
 
   if (fitsCacheEntry(reduced, options.maxCachedBytes ?? 1_800_000)) return reduced;
@@ -140,6 +149,13 @@ async function reduceForCache(url: URL, options: FetchSourceOptions): Promise<So
     status: "error", kind: "schema", detail: `${options.source} response too large to cache after reduction.`,
     retrievedAt: result.retrievedAt,
   };
+}
+
+function sourceBackoff(error: SourceError, provider: Provider, revalidate: number) {
+  const deadline = retryAllowedAt(error, revalidate);
+  return provider.startsWith("celestrak")
+    ? Math.max(deadline, error.retrievedAt + revalidate * 1_000)
+    : deadline;
 }
 
 const pendingRequests = new Map<string, Promise<SourceResult<unknown>>>();
@@ -155,16 +171,36 @@ export async function fetchSource(url: URL, options: FetchSourceOptions): Promis
   if (blocked) return blocked;
 
   // Explicit options identify the cache entry, including the version of any closed-over selector.
-  const { tag, source, mode = "json", timeoutMs, expectedStatus, rateLimitCode, revalidate, selectVersion, maxCachedBytes } = options;
+  const { tag, source, provider, mode = "json", timeoutMs, expectedStatus, rateLimitCode, selectVersion, maxCachedBytes } = options;
+  const policy = provider && providerPolicies[provider];
+  const revalidate = policy
+    ? enforceMinRevalidate(provider, options.revalidate, policy.minRevalidate, process.env.NODE_ENV === "development")
+    : options.revalidate;
   const key = JSON.stringify([
-    url.href, tag, source, mode, timeoutMs, expectedStatus, rateLimitCode, revalidate, selectVersion, maxCachedBytes,
+    url.href, tag, source, provider, mode, timeoutMs, expectedStatus, rateLimitCode, revalidate, selectVersion, maxCachedBytes,
     process.env.UPSTREAM_ALLOWLIST, userAgent(),
   ]);
-  return unstable_cache(async () => {
+  async function load() {
     const pending = pendingRequests.get(key);
     if (pending) return pending;
-    const request = reduceForCache(url, options).finally(() => pendingRequests.delete(key));
+    const request = reduceForCache(url, options).then((result) => {
+      if (result.status !== "error" || !policy || !policy.stopOnError || !provider) return result;
+      return { ...result, nextAttemptAt: sourceBackoff(result, provider, revalidate) };
+    }).finally(() => pendingRequests.delete(key));
     pendingRequests.set(key, request);
     return request;
-  }, ["fetch-source-v1", key], { revalidate, tags: [tag] })();
+  }
+
+  const keyParts = ["fetch-source-v1", key];
+  const tags = [tag];
+  if (options.revalidateOnRead === false || policy && policy.stopOnError) {
+    // Read the same cache entry without triggering revalidation before checking
+    // the provider's deadline. That deadline can outlive the ordinary TTL.
+    const cached = await unstable_cache(load, keyParts, { revalidate: false, tags })();
+    if (options.revalidateOnRead === false) return cached;
+    const now = Date.now();
+    if (cached.status === "error" && !canRetry(cached.nextAttemptAt, now)) return cached;
+    if (now < cached.retrievedAt + revalidate * 1_000) return cached;
+  }
+  return unstable_cache(load, keyParts, { revalidate, tags })();
 }
