@@ -1,29 +1,18 @@
 "use client";
 
-import { AttributionControl, Map as MapLibreMap, Marker, NavigationControl, setWorkerUrl, type GeoJSONSource, type StyleSpecification } from "maplibre-gl";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
-import "maplibre-gl/dist/maplibre-gl.css";
-import { earthImageryLayer, earthImagerySource } from "@/components/maps/earth-imagery";
+import { Marker, type GeoJSONSource, type Map as MapLibreMap } from "maplibre-gl";
+import { useEffect, useRef, useState } from "react";
+import type { LayerStyle } from "@/components/maps/layers/style-layer";
+import { MapBase } from "@/components/maps/map-base.client";
 import { issMapGeometry, longitudeNear } from "./geometry";
 import type { IssCoordinates, IssPosition } from "./telemetry";
 import styles from "./iss.module.css";
 
-const mapStyle: StyleSpecification = {
-  version: 8,
-  projection: { type: "globe" },
-  sky: {
-    "atmosphere-blend": 0.32,
-    "horizon-color": "#36545d",
-    "sky-color": "#071116",
-    "sky-horizon-blend": 0.12,
-  },
+const telemetryOverlay: LayerStyle = {
   sources: {
-    "earth-imagery": earthImagerySource,
     telemetry: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
   },
   layers: [
-    { id: "globe-surface", type: "background", paint: { "background-color": "#102025" } },
-    earthImageryLayer,
     {
       id: "iss-footprint",
       type: "fill",
@@ -60,49 +49,11 @@ export function IssMap({ position, track, stale }: {
   track: readonly IssCoordinates[];
   stale: boolean;
 }) {
-  const container = useRef<HTMLDivElement>(null);
   const parts = useRef<MapParts | null>(null);
   const [unavailable, setUnavailable] = useState(false);
-  const initialPosition = useEffectEvent(() => position);
 
-  useEffect(() => {
-    const host = container.current;
-    if (!host) return;
-
-    const { longitude, latitude } = initialPosition();
-    let size = Math.max(200, Math.min(host.clientHeight, host.clientWidth));
-    // Turbopack serves the worker as a separate, hashed asset.
-    setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
-    let map: MapLibreMap;
-    try {
-      map = new MapLibreMap({
-        container: host,
-        style: mapStyle,
-        center: [longitude, latitude],
-        zoom: Math.log2(size * 0.91 * Math.PI * latitudeScale(latitude) / 512),
-        minZoom: -2,
-        maxZoom: 8,
-        maxPitch: 0,
-        dragRotate: false,
-        scrollZoom: false,
-        attributionControl: false,
-      });
-    } catch {
-      const frame = requestAnimationFrame(() => setUnavailable(true));
-      return () => cancelAnimationFrame(frame);
-    }
-
-    map.addControl(new NavigationControl({ showCompass: false }), "top-right");
-    map.addControl(new AttributionControl({ compact: false }), "bottom-right");
-    map.getCanvas().setAttribute("aria-label", "Interactive Earth globe showing ISS position");
-    map.on("resize", () => {
-      const nextSize = Math.min(host.clientHeight, host.clientWidth);
-      if (nextSize <= 0 || nextSize === size) return;
-      const zoom = map.getZoom() + Math.log2(nextSize / size);
-      size = nextSize;
-      map.jumpTo({ zoom });
-    });
-
+  function attachMarker(map: MapLibreMap) {
+    const { longitude, latitude } = position;
     const element = document.createElement("span");
     element.className = styles.marker;
     element.setAttribute("role", "img");
@@ -120,9 +71,8 @@ export function IssMap({ position, track, stale }: {
     return () => {
       parts.current = null;
       marker.remove();
-      map.remove();
     };
-  }, []);
+  }
 
   useEffect(() => {
     if (!parts.current) return;
@@ -157,7 +107,22 @@ export function IssMap({ position, track, stale }: {
 
   return (
     <>
-      <div className={styles.map} ref={container} />
+      <MapBase
+        className={styles.map}
+        label="Interactive Earth globe showing ISS position"
+        configure={() => ({
+          projection: "globe",
+          backgroundId: "globe-surface",
+          overlay: telemetryOverlay,
+          camera: { center: [position.longitude, position.latitude] },
+          fitGlobe: {
+            minInitialSize: 200,
+            zoomForSize: (size) => Math.log2(size * 0.91 * Math.PI * latitudeScale(position.latitude) / 512),
+          },
+        })}
+        onReady={attachMarker}
+        onUnavailable={() => setUnavailable(true)}
+      />
       {unavailable && <p className={styles.mapUnavailable}>The interactive globe is unavailable on this device.</p>}
     </>
   );
