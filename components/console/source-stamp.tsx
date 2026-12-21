@@ -10,16 +10,19 @@ function SourceTime({ timestamp }: { timestamp: string | number }) {
   return <time dateTime={time.toISOString()}>{utc.format(time)}</time>;
 }
 
-export function SourceStamp({ source, observedAt, retrievedAt }: {
+export function SourceStamp({ source, observedAt, retrievedAt, stale = false }: {
   source: string;
   observedAt?: string | number;
   retrievedAt: string | number;
+  stale?: boolean;
 }) {
+  const observedLabel = stale ? "Last updated" : "Observed";
+  const retrievedLabel = observedAt !== undefined ? "Retrieved" : stale ? "Last updated" : "Updated";
   return (
     <p className={styles.sourceStamp}>
       {source}
-      {observedAt !== undefined && <> · Observed <SourceTime timestamp={observedAt} /></>}
-      {observedAt === undefined ? " · Updated " : " · Retrieved "}
+      {observedAt !== undefined && <> · {observedLabel} <SourceTime timestamp={observedAt} /></>}
+      {" · "}{retrievedLabel}{" "}
       <SourceTime timestamp={retrievedAt} />
     </p>
   );

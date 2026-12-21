@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { PanelViewLink } from "@/components/dashboard/panel-view-link.client";
 import { consoles } from "@/lib/consoles";
 import styles from "./console.module.css";
 
@@ -12,11 +12,13 @@ const entries = [
 
 export function ConsoleNav() {
   const pathname = usePathname();
+  if (entries.length === 1) return null;
+
   const links = (
     <ul className={styles.links}>
       {entries.map(({ name, href }) => (
         <li key={href}>
-          <Link href={href} aria-current={pathname === href ? "page" : undefined}>{name}</Link>
+          <PanelViewLink href={href} aria-current={pathname === href ? "page" : undefined}>{name}</PanelViewLink>
         </li>
       ))}
     </ul>

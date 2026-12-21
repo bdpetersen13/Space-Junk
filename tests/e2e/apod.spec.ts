@@ -3,7 +3,7 @@ import { imageArticle, json, test } from "../fixtures/apod";
 
 const panelSelector = '[data-panel="apod"]:visible';
 
-test("renders the APOD image and five-slot shell and caches repeat visits", async ({ page, apod }) => {
+test("renders the APOD hero in the Overview and caches repeat visits", async ({ page, apod }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.route(imageArticle.hdurl, (route) =>
     route.fulfill({ path: "public/assets/observatory-background.webp", contentType: "image/webp" }),
@@ -26,7 +26,7 @@ test("renders the APOD image and five-slot shell and caches repeat visits", asyn
   expect(apod.requests[0]).toMatch(/\?per_page=1$/);
 
   const desktop = await panel.boundingBox();
-  const topRight = await page.locator('[data-panel="neows"]').boundingBox();
+  const topRight = await page.locator('[data-panel="overview-now"]').boundingBox();
   expect(topRight!.x).toBeGreaterThan(desktop!.x + desktop!.width);
   expect(topRight!.y).toBe(desktop!.y);
 

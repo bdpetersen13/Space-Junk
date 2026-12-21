@@ -84,7 +84,7 @@ test("shows a compact approach table and opens the full measurements using the s
   await expect(page).toHaveURL(/\/\?apod=2026-12-05$/);
 });
 
-test("shows only the approaches that fit and places Space Weather below both maps", async ({ page, neo }) => {
+test("shows only the approaches that fit in the Overview Panels section", async ({ page, neo }) => {
   const total = 14;
   neo.reply((url) => json(readyFeed(url.searchParams.get("start_date")!, total - 2)));
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -106,19 +106,24 @@ test("shows only the approaches that fit and places Space Weather below both map
       .toBe(total);
     const count = await rows.count();
     expect(count).toBeGreaterThan(1);
-    const order = await page.locator(".dashboard-grid > [data-panel]:visible").evaluateAll(
+    const panels = page.getByRole("region", { name: "Panels", exact: true });
+    const order = await panels.locator("[data-panel]:visible").evaluateAll(
       (panels) => panels.map((item) => item.getAttribute("data-panel")),
     );
-    expect(order).toEqual(["apod", "neows", "eonet", "iss", "donki"]);
-    const [apod, neoPanel, earth, iss, weather] = await Promise.all(order.map(
-      (id) => page.locator(`.dashboard-grid > [data-panel="${id}"]:visible`).boundingBox(),
+    expect(order).toEqual(["neows", "donki", "eonet", "iss"]);
+    const [neoPanel, weather, earth, iss] = await Promise.all(order.map(
+      (id) => panels.locator(`[data-panel="${id}"]:visible`).boundingBox(),
     ));
-    expect(weather!.y).toBeGreaterThan(Math.max(earth!.y + earth!.height, iss!.y + iss!.height));
-    expect(weather!.x).toBe(apod!.x);
-    expect(weather!.x + weather!.width).toBeCloseTo(Math.max(neoPanel!.x + neoPanel!.width, iss!.x + iss!.width), 0);
+    const hero = await page.locator('[data-panel="apod"]:visible').boundingBox();
+    expect(neoPanel!.y).toBeGreaterThan(hero!.y + hero!.height);
+    expect(Math.min(earth!.y, iss!.y)).toBeGreaterThan(weather!.y + weather!.height);
     if (width >= 1200) {
-      expect(neoPanel!.y).toBe(apod!.y);
-      expect(neoPanel!.height).toBe(apod!.height);
+      expect(neoPanel!.y).toBe(weather!.y);
+      expect(weather!.x).toBeGreaterThan(neoPanel!.x + neoPanel!.width);
+      expect(weather!.x + weather!.width).toBeCloseTo(iss!.x + iss!.width, 0);
+    } else {
+      expect(weather!.y).toBeGreaterThan(neoPanel!.y + neoPanel!.height);
+      expect(weather!.width).toBe(neoPanel!.width);
     }
     return count;
   }

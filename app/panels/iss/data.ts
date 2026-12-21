@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { PanelResult } from "@/lib/panel-result";
 import { fetchJson } from "@/lib/server/fetch-json";
 import type { IssCoordinates, IssPosition } from "./telemetry";
@@ -22,7 +23,8 @@ function coordinates(fields: Record<string, unknown>): IssCoordinates | null {
   return { latitude, longitude };
 }
 
-export async function getIssPosition(): Promise<PanelResult<IssPosition>> {
+// The tracker and Overview share one result per render and the same data cache.
+export const getIssPosition = cache(async (): Promise<PanelResult<IssPosition>> => {
   const url = issUrl();
   url.searchParams.set("units", "kilometers");
   const result = await fetchJson(url, {
@@ -67,7 +69,7 @@ export async function getIssPosition(): Promise<PanelResult<IssPosition>> {
       observedAt: result.retrievedAt,
     },
   };
-}
+});
 
 export async function getIssTrack(timestamp: number): Promise<IssCoordinates[]> {
   const end = Math.floor((timestamp - 1) / 60) * 60;

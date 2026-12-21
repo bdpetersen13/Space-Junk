@@ -11,7 +11,7 @@ export default async function ConsolesLayout({ children }: { children: ReactNode
     <div className="dashboard">
       <ObservatoryBackground />
       <DashboardRefresh />
-      <DashboardHeader now={new Date()} navigation={<ConsoleNav />} />
+      <DashboardHeader now={new Date()} navigation={<ConsoleNav />} wordmarkHeading={false} />
       {children}
     </div>
   );

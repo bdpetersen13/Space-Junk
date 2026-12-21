@@ -122,13 +122,13 @@ Use the front-matter type styles as the source of truth. Panel headings and shor
 
 ## Layout
 
-At desktop widths of 1200px and above, use a 12-column grid with 20px gutters and 32px outer margins. In the Overview, give APOD 8 columns and the Now stack 4 columns. Place console tiles below the hero row. The transition-period Panels section holds the existing compact panels as they move to their consoles. Until the Overview shell launches, the current dashboard places APOD and NeoWs in the hero row, EONET and ISS at 6 columns each, and DONKI across the bottom row.
+At desktop widths of 1200px and above, use a 12-column grid with 20px gutters and 32px outer margins. In the Overview, give APOD 8 columns and the Now stack 4 columns. Place console tiles below the hero row as their consoles ship. In the transition-period Panels section, place Near-Earth Objects and Space Weather in a 4/8-column split, then Earth Events and ISS Tracker in an equal split. When a panel moves to its console, its space in the grid is available to the remaining panels.
 
 Each console uses a header with its patch, page heading, and one-line descriptor, followed by a 12-column panel grid and a linked source footer. Align outer panel edges and keep 20px between stacked panels. The APOD image occupies about 68% of its panel width on desktop, with the title and explanation in the remaining area. Crop with `object-fit: cover` without obscuring text. On a 1440px viewport, target roughly 360px for the hero row and 270px for compact map panels. Allow content to increase heights.
 
 Use a 4px base spacing rhythm. Panel padding is 24px on desktop and 16px on narrow screens. Use 8px between related labels and values, 16px between content groups, and 24px between major sections. In tables, use a minimum 40px row height with a 1px divider; keep units and dates legible rather than compressing columns.
 
-From 768px to 1199px, give APOD a full-width row and use half-width or full-width console panels according to the content spec. Below 768px, use one column and collapse console navigation into a Consoles disclosure. Place the APOD image above its text. Use 16px page gutters and gaps, avoid page-level horizontal scrolling, and let dense data wrap or scroll inside its own labeled region. Maps and the globe must retain a usable height of at least 200px. Text must remain readable at 200% zoom.
+From 768px to 1199px, give APOD a full-width row, arrange Now horizontally, and use two columns for console tiles. Give Near-Earth Objects and Space Weather full-width rows and keep the two map panels side by side. Below 768px, use one column and collapse console navigation into a Consoles disclosure when links are available. Place the APOD image above its text. Use 16px page gutters and gaps, avoid page-level horizontal scrolling, and let dense data wrap or scroll inside its own labeled region. Maps and the globe must retain a usable height of at least 200px. Text must remain readable at 200% zoom.
 
 ## Elevation & Depth
 

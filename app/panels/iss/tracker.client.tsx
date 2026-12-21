@@ -9,7 +9,7 @@ import { RetryButton } from "@/components/dashboard/retry-button.client";
 import type { PanelResult } from "@/lib/panel-result";
 import { retryIss } from "./actions";
 import { IssMap } from "./iss-map.client";
-import { issPanelFrame, type IssCoordinates, type IssPosition } from "./telemetry";
+import { formatIssCoordinate, issPanelFrame, type IssCoordinates, type IssPosition } from "./telemetry";
 import styles from "./iss.module.css";
 
 type Observation = { position: IssPosition; track: readonly IssCoordinates[] };
@@ -70,20 +70,16 @@ function IssHistory({ history, position }: { history: Promise<IssCoordinates[]>;
   return null;
 }
 
-function coordinate(value: number | null, positive: string, negative: string) {
-  return value === null ? "Unavailable" : `${Math.abs(value).toFixed(2)}° ${value < 0 ? negative : positive}`;
-}
-
 function Readout({ position }: { position: IssPosition }) {
   const { latitude, longitude, altitudeKm, velocityKph, footprintDiameterKm, solarLatitude, solarLongitude } = position;
   const values = [
-    ["Latitude", coordinate(latitude, "N", "S")],
-    ["Longitude", coordinate(longitude, "E", "W")],
+    ["Latitude", formatIssCoordinate(latitude, "N", "S")],
+    ["Longitude", formatIssCoordinate(longitude, "E", "W")],
     ["Altitude", altitudeKm === null ? "Unavailable" : `${altitude.format(altitudeKm)} km`],
     ["Velocity", velocityKph === null ? "Unavailable" : `${wholeNumber.format(velocityKph)} km/h`],
     ["Footprint diameter", footprintDiameterKm === null ? "Unavailable" : `${wholeNumber.format(footprintDiameterKm)} km`],
-    ["Solar latitude", coordinate(solarLatitude, "N", "S")],
-    ["Solar longitude", coordinate(solarLongitude, "E", "W")],
+    ["Solar latitude", formatIssCoordinate(solarLatitude, "N", "S")],
+    ["Solar longitude", formatIssCoordinate(solarLongitude, "E", "W")],
   ];
   return (
     <dl className={styles.readout} aria-label="ISS telemetry">

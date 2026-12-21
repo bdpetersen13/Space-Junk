@@ -2,17 +2,16 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import type { ReactNode } from "react";
+import type { ComponentProps } from "react";
 import { consoles } from "@/lib/consoles";
 
-type PanelViewLinkProps = {
+type PanelViewLinkProps = Pick<ComponentProps<typeof Link>,
+  "aria-current" | "aria-label" | "className" | "title" | "children"
+> & {
   href: string;
-  className?: string;
-  title?: string;
-  children: ReactNode;
 };
 
-// Share the current query between a panel's dashboard and expanded routes.
+// Share the current query between Overview, consoles, and expanded panels.
 export function PanelViewLink({ href, ...props }: PanelViewLinkProps) {
   const query = new URLSearchParams(useSearchParams().toString());
   const [pathname, targetQuery] = href.split("?", 2);
