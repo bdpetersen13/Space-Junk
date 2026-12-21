@@ -1,15 +1,7 @@
-import { spawn } from "node:child_process";
-import { randomUUID } from "node:crypto";
-import { once } from "node:events";
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
-import { expect, test as base } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { sourceFixture, test as base, type Fixture } from "./support/fixtures";
+import { json } from "./support/sources";
 
-type Response = { body: string; status: number; headers?: Record<string, string> } | "disconnect";
-type MockReply = Response | ((url: URL) => Response);
-
-const json = (body: unknown, status = 200, headers?: Record<string, string>): Response =>
-  ({ body: JSON.stringify(body), status, headers });
 const emptyFeed = { element_count: 0, near_earth_objects: {} };
 const overLimit = { error: { code: "OVER_RATE_LIMIT" } };
 const panelSelector = '[data-panel="neows"]:not([data-state="loading"]):visible';
@@ -46,82 +38,15 @@ function readyFeed(date: string, extraCount = 0) {
   };
 }
 
-const test = base.extend<{
-  neo: { url: string; requests: URL[]; reply: (response: MockReply) => void };
-}>({
-  neo: async ({}, runTest) => {
-    let response: MockReply | undefined;
-    const requests: URL[] = [];
-    const upstream = createServer((request, reply) => {
-      const url = new URL(request.url ?? "/", "http://fixture.local");
-      if (!url.pathname.startsWith("/neo/")) {
-        reply.writeHead(200, { "Content-Type": "application/json" });
-        reply.end(url.pathname.startsWith("/iss/") ? "{}"
-          : url.pathname.startsWith("/eonet/") ? '{"type":"FeatureCollection","features":[]}' : "[]");
-        return;
-      }
-      requests.push(url);
-      const next = typeof response === "function"
-        ? response(url)
-        : response ?? json(readyFeed(url.searchParams.get("start_date") ?? ""));
-      if (next === "disconnect") {
-        request.socket.destroy();
-        return;
-      }
-      reply.writeHead(next.status, { "Content-Type": "application/json", ...next.headers });
-      reply.end(next.body);
-    });
-    upstream.listen(0, "127.0.0.1");
-    await once(upstream, "listening");
-    const origin = `http://127.0.0.1:${(upstream.address() as AddressInfo).port}`;
-    const child = spawn(process.execPath, [
-      require.resolve("next/dist/bin/next"), "start", "--hostname", "127.0.0.1", "--port", "0",
-    ], {
-      env: {
-        ...process.env,
-        NASA_API_KEY: "neo-fixture-secret",
-        NEOWS_API_URL: `${origin}/neo/${randomUUID()}/feed`,
-        APOD_API_URL: `${origin}/apod/${randomUUID()}`,
-        ISS_API_URL: `${origin}/iss/${randomUUID()}`,
-        DONKI_GST_API_URL: `${origin}/gst/${randomUUID()}`,
-        EONET_API_URL: `${origin}/eonet/${randomUUID()}`,
-      },
-    });
-
-    try {
-      const url = await new Promise<string>((resolve, reject) => {
-        let output = "";
-        const timer = setTimeout(() => reject(new Error(`Next did not start.\n${output}`)), 15_000);
-        child.once("error", (error) => {
-          clearTimeout(timer);
-          reject(error);
-        });
-        child.once("exit", () => {
-          clearTimeout(timer);
-          reject(new Error(`Next exited.\n${output}`));
-        });
-        child.stderr?.on("data", (chunk) => { output += String(chunk); });
-        child.stdout?.on("data", (chunk) => {
-          output += String(chunk);
-          const readyUrl = output.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
-          if (readyUrl && output.includes("Ready in")) {
-            clearTimeout(timer);
-            resolve(readyUrl);
-          }
-        });
-      });
-      await runTest({ url, requests, reply: (next) => { response = next; } });
-    } finally {
-      if (child.exitCode === null && child.signalCode === null && child.pid) {
-        const exited = once(child, "exit");
-        child.kill();
-        await exited;
-      }
-      upstream.closeAllConnections();
-      upstream.close();
-    }
+const test = base.extend<{ neo: Fixture<URL> }>({
+  neo: async ({ app }, runTest) => {
+    const fixture = sourceFixture(app, "/neo/", ({ url }) => url);
+    fixture.reply((url) => json(readyFeed(url.searchParams.get("start_date") ?? "")));
+    await runTest(fixture);
   },
 });
+
+test.use({ nasaKey: "neo-fixture-secret" });
 
 test("shows a compact approach table and opens the full measurements using the same feed", async ({ page, neo }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

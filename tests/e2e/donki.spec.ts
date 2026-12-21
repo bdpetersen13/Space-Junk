@@ -1,82 +1,15 @@
-import { spawn } from "node:child_process";
-import { randomUUID } from "node:crypto";
-import { once } from "node:events";
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
-import { expect, test as base } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { sourceFixture, test as base, type Fixture } from "./support/fixtures";
+import { json } from "./support/sources";
 
-type Reply = { status: number; body: string } | "disconnect";
-const json = (body: unknown, status = 200): Reply => ({ status, body: JSON.stringify(body) });
 const panelSelector = '[data-panel="donki"]:not([data-state="loading"]):visible';
 
 function observation(kpIndex: number, hoursAgo: number) {
   return { kpIndex, observedTime: new Date(Date.now() - hoursAgo * 3_600_000).toISOString(), source: "NOAA" };
 }
 
-const test = base.extend<{ gst: { url: string; reply: (reply: Reply) => void; requests: URL[] } }>({
-  gst: async ({}, runTest) => {
-    let response = json([]);
-    const requests: URL[] = [];
-    const upstream = createServer((request, reply) => {
-      const url = new URL(request.url ?? "/", "http://fixture.local");
-      if (url.pathname.startsWith("/gst/")) {
-        requests.push(url);
-        if (response === "disconnect") {
-          request.socket.destroy();
-          return;
-        }
-        reply.writeHead(response.status, { "Content-Type": "application/json" }).end(response.body);
-        return;
-      }
-      const body = url.pathname.startsWith("/iss/") ? "{}"
-        : url.pathname.startsWith("/neo/") ? '{"element_count":0,"near_earth_objects":{}}'
-        : url.pathname.startsWith("/eonet/") ? '{"type":"FeatureCollection","features":[]}' : "[]";
-      reply.writeHead(200, { "Content-Type": "application/json" }).end(body);
-    });
-    upstream.listen(0, "127.0.0.1");
-    await once(upstream, "listening");
-    const origin = `http://127.0.0.1:${(upstream.address() as AddressInfo).port}`;
-    const child = spawn(process.execPath, [
-      require.resolve("next/dist/bin/next"), "start", "--hostname", "127.0.0.1", "--port", "0",
-    ], {
-      env: {
-        ...process.env,
-        NASA_API_KEY: "gst-fixture-key",
-        DONKI_GST_API_URL: `${origin}/gst/${randomUUID()}`,
-        EONET_API_URL: `${origin}/eonet/${randomUUID()}`,
-        APOD_API_URL: `${origin}/apod/${randomUUID()}`,
-        NEOWS_API_URL: `${origin}/neo/${randomUUID()}`,
-        ISS_API_URL: `${origin}/iss/${randomUUID()}`,
-      },
-    });
-
-    try {
-      const url = await new Promise<string>((resolve, reject) => {
-        let output = "";
-        const timer = setTimeout(() => reject(new Error(`Next did not start.\n${output}`)), 15_000);
-        child.once("error", (error) => { clearTimeout(timer); reject(error); });
-        child.once("exit", () => { clearTimeout(timer); reject(new Error(`Next exited.\n${output}`)); });
-        child.stderr?.on("data", (chunk) => { output += String(chunk); });
-        child.stdout?.on("data", (chunk) => {
-          output += String(chunk);
-          const ready = output.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
-          if (ready && output.includes("Ready in")) {
-            clearTimeout(timer);
-            resolve(ready);
-          }
-        });
-      });
-      await runTest({ url, requests, reply: (next) => { response = next; } });
-    } finally {
-      if (child.exitCode === null && child.signalCode === null && child.pid) {
-        const exited = once(child, "exit");
-        child.kill();
-        await exited;
-      }
-      upstream.closeAllConnections();
-      upstream.close();
-    }
-  },
+const test = base.extend<{ gst: Fixture<URL> }>({
+  gst: async ({ app }, runTest) => runTest(sourceFixture(app, "/gst/", ({ url }) => url)),
 });
 
 test("uses the newest observed Kp across GST records and shares it with the expanded view", async ({ page, gst }) => {
