@@ -10,16 +10,17 @@ function compactHeadline(text: string) {
   return characters.length <= 28 ? text : `${characters.slice(0, 27).join("")}…`;
 }
 
-export function ConsoleTile({ slug, name, result, emptyHeadline = "No data to display", now }: {
+export function ConsoleTile({ slug, name, result, emptyHeadline = "No data to display", errorHeadline, now }: {
   slug: ConsoleSummary["console"];
   name: string;
   result: PanelResult<ConsoleSummary>;
   emptyHeadline?: string;
+  errorHeadline?: string;
   now: number;
 }) {
   const summary = result.status === "ready" ? result.data : undefined;
   const stale = summary ? isConsoleSummaryStale(summary, now) : false;
-  const headline = summary?.headline ?? (result.status === "error" ? `${name} unavailable` : emptyHeadline);
+  const headline = summary?.headline ?? (result.status === "error" ? errorHeadline ?? `${name} unavailable` : emptyHeadline);
 
   return (
     <PanelViewLink

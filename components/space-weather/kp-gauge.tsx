@@ -1,4 +1,4 @@
-import styles from "./donki.module.css";
+import styles from "./kp-gauge.module.css";
 import type { KpBand } from "@/lib/sources/swpc/kp-bands";
 
 const quietMax = 3.5;
@@ -38,7 +38,7 @@ export function KpGauge({ value, band, stale }: { value: number | null; band: Kp
   const progress = value === null ? start : Math.min(value, end);
 
   return (
-    <figure className={styles.gauge} data-gauge="" data-band={band} role="img" aria-label={readingLabel}>
+    <figure className={styles.gauge} data-gauge="" data-band={band} data-muted={stale || undefined} role="img" aria-label={readingLabel}>
       <svg viewBox="0 0 420 234" aria-hidden="true">
         {tickValues.map((kp) => {
           const major = kp % 3 === 0;

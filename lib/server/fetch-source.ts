@@ -29,7 +29,7 @@ export type FetchSourceOptions<T = unknown> = CacheOptions & (
 );
 
 type SourceError = PanelError & { retrievedAt: number; retryAt?: number; nextAttemptAt?: number };
-type SourceResult<T> = { status: "ready"; data: T; retrievedAt: number } | SourceError;
+export type SourceResult<T> = { status: "ready"; data: T; retrievedAt: number } | SourceError;
 
 function rateLimitError(response: Response, source: string, receivedAt: number): SourceError {
   return {

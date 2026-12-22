@@ -43,7 +43,7 @@ test("opens APOD from its title with larger uncropped media and the full explana
   await expect(page.locator(panelSelector)).toHaveAttribute("data-view", "dashboard");
   await expect(page.locator('[data-state="placeholder"]')).toHaveCount(0);
   await expect(page.locator('[data-panel="neows"][data-state="empty"]')).toBeVisible();
-  await expect(page.locator('[data-panel="donki"][data-state="empty"]')).toBeVisible();
+  await expect(page.locator('[data-panel="donki"]')).toHaveCount(0);
   await expect(page.locator('[data-panel="eonet"][data-state="empty"]')).toBeVisible();
   await expect(page.locator('[data-panel="iss"][data-state="empty"]')).toBeVisible();
 });

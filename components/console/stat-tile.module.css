@@ -1,0 +1,13 @@
+.tile { min-width: 0; margin: 0; padding: 8px 0; }
+.tile dt {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.tile dd {
+  margin: 4px 0 0;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}

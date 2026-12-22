@@ -1,0 +1,80 @@
+.content {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px var(--panel-padding) var(--panel-padding);
+}
+
+.content > :global(.panel-state) {
+  justify-content: start;
+  justify-items: start;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--divider);
+  text-align: start;
+}
+
+.content > :global(.panel-state) :is(h2, h3) { justify-content: start; }
+
+.headline { font-variant-numeric: tabular-nums; font-weight: 500; }
+.headline[data-freshness="stale"] { color: var(--text-secondary); }
+
+.chip {
+  display: inline-block;
+  padding: 2px 6px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-control);
+  background: var(--surface-fallback);
+  color: var(--text-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.chip[data-class="M"] { color: var(--warning); }
+.chip[data-class="X"] { color: var(--error); }
+
+.subsection { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--divider); }
+.subheading { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; }
+.glyph { flex: 0 0 16px; height: 16px; color: var(--text-muted); }
+
+.times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.times dt { color: var(--text-muted); }
+.times dd { margin: 0; }
+.eventList { margin: 0; padding: 0; list-style: none; }
+:global([data-view="dashboard"]) .eventList { max-height: 164px; overflow-y: auto; }
+
+.flareRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  min-height: 40px;
+  padding: 4px 6px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.flareRow + .flareRow { border-top: 1px solid var(--divider); }
+.flareRow:target { background: var(--surface-raised); }
+
+.flareRow a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent-soft);
+  text-underline-offset: 3px;
+}
+
+.quiet { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); }
+.quietIcon { flex: 0 0 48px; width: 48px; height: 48px; }
+.loading { display: grid; gap: 12px; padding: 8px var(--panel-padding) var(--panel-padding); color: var(--text-muted); }
+.loading > div { min-height: 200px; border-radius: var(--radius-control); background: var(--surface-raised); }

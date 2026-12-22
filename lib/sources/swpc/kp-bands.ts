@@ -19,3 +19,11 @@ export function bandLabel(kp: number) {
   if (level > 0) return `Storm · G${level} ${scaleWords[level]}`;
   return kpBand(kp) === "quiet" ? "Quiet" : "Active";
 }
+
+export function kpHeadline(kp: number, officialG: ScaleLevel | null) {
+  const estimatedG = gLevel(kp);
+  const condition = estimatedG > 0
+    ? `Storm (G${estimatedG}${officialG !== null && estimatedG > officialG ? ", est." : ""})`
+    : bandLabel(kp);
+  return `Kp ${kp.toFixed(2)} · ${condition}`;
+}

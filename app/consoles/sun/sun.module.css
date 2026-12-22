@@ -1,0 +1,34 @@
+.sun :global(.console-grid) > :global([data-panel="sun-now"]) { grid-area: weather; }
+.sun :global(.console-grid) > :global([data-panel="sun-imagery"]) { grid-area: imagery; }
+.sun :global(.console-grid) > :global([data-panel="sun-xray"]) { grid-area: xray; }
+.sun :global(.console-grid) > :global([data-panel="sun-wind"]) { grid-area: wind; }
+.sun :global(.console-grid) > :global([data-panel="sun-aurora"]) { grid-area: aurora; }
+.sun :global(.console-grid) > :global([data-panel="sun-cme"]) { grid-area: cme; }
+.sun :global(.console-grid) > :global([data-panel="sun-alerts"]) { grid-area: alerts; }
+.sun :global(.console-grid) > :global([data-panel="sun-cycle"]) { grid-area: cycle; }
+.sun :global(.console-grid) > :global([data-panel="donki"]) { grid-area: history; }
+
+.sun :global(.console-grid) {
+  grid-template-areas: "weather" "imagery" "xray" "wind" "aurora" "alerts" "cme" "cycle" "history";
+}
+
+@media (min-width: 768px) {
+  .sun :global(.console-grid) {
+    grid-template-areas:
+      "weather weather weather weather weather weather weather weather weather weather weather weather"
+      "imagery imagery imagery imagery imagery imagery xray xray xray xray xray xray"
+      "wind wind wind wind wind wind aurora aurora aurora aurora aurora aurora"
+      "alerts alerts alerts alerts alerts alerts cme cme cme cme cme cme"
+      "cycle cycle cycle cycle cycle cycle history history history history history history";
+  }
+}
+
+@media (min-width: 1200px) {
+  .sun :global(.console-grid) {
+    grid-template-areas:
+      "weather weather weather weather weather weather weather weather imagery imagery imagery imagery"
+      "xray xray xray xray xray xray wind wind wind wind wind wind"
+      "aurora aurora aurora aurora aurora aurora cme cme cme alerts alerts alerts"
+      "cycle cycle cycle cycle cycle cycle cycle cycle history history history history";
+  }
+}

@@ -8,7 +8,7 @@ export type ConsoleDefinition = {
 
 export const consoles = [
   { slug: "sun", name: "Sun", descriptor: "Space weather from the Sun to Earth",
-    patch: "/assets/mission-patches/space-weather.webp", shipped: false },
+    patch: "/assets/mission-patches/space-weather.webp", shipped: true },
   { slug: "orbit", name: "Orbit", descriptor: "Everything we track around Earth",
     patch: "/assets/mission-patches/orbit.webp", shipped: false },
   { slug: "earth", name: "Earth", descriptor: "The planet today",

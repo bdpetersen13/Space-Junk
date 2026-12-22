@@ -5,6 +5,10 @@ export type ConsoleTileEntry = {
   slug: ConsoleSummary["console"];
   getSummary: () => Promise<PanelResult<ConsoleSummary>>;
   emptyHeadline?: string;
+  errorHeadline?: string;
 };
 
-export const tiles: readonly ConsoleTileEntry[] = [];
+export const tiles: readonly ConsoleTileEntry[] = [
+  { slug: "sun", getSummary: getSunSummary, errorHeadline: "Space weather unavailable" },
+];
+import { getConsoleSummary as getSunSummary } from "@/app/consoles/sun/summary";

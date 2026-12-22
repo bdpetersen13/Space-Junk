@@ -4,9 +4,8 @@ const gibs = { name: "NASA GIBS imagery", href: "https://www.earthdata.nasa.gov/
 const issTelemetry = { name: "WhereTheISS.at", href: "https://wheretheiss.at/" };
 const panelSources = {
   apod: [{ name: "NASA APOD", href: "https://www.nasa.gov/get-involved/astronomy-picture-of-the-day-apod/" }],
-  "overview-now": [issTelemetry],
+  "overview-now": [issTelemetry, { name: "NOAA SWPC", href: "https://www.spaceweather.gov/" }],
   neows: [{ name: "NASA NeoWs", href: "https://api.nasa.gov/#NeoWS" }],
-  donki: [{ name: "NASA DONKI", href: "https://ccmc.gsfc.nasa.gov/DONKI-API/swagger-ui/index.html" }],
   eonet: [{ name: "NASA EONET", href: "https://eonet.gsfc.nasa.gov/" }, gibs],
   iss: [issTelemetry, gibs],
 };

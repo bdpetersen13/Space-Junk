@@ -3,7 +3,6 @@ import type { PanelError, PanelResult } from "@/lib/panel-result";
 import { fetchJson } from "@/lib/server/fetch-json";
 
 export const gstCacheTag = "donki-gst";
-export const gstStaleAfterMs = 6 * 60 * 60 * 1_000;
 
 export type KpObservation = { kp: number; observedAt: number };
 type KpReadings = [KpObservation, ...KpObservation[]];

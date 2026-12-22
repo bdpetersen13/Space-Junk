@@ -18,7 +18,7 @@ test("renders the APOD hero in the Overview and caches repeat visits", async ({ 
   await expect(panel.getByRole("link", { name: "Open on NASA" })).toHaveAttribute("href", imageArticle.permalink);
   await expect(page.locator('[data-state="placeholder"]')).toHaveCount(0);
   await expect(page.locator('[data-panel="neows"][data-state="empty"]')).toBeVisible();
-  await expect(page.locator('[data-panel="donki"][data-state="empty"]')).toBeVisible();
+  await expect(page.locator('[data-panel="donki"]')).toHaveCount(0);
   await expect(page.locator('[data-panel="eonet"][data-state="empty"]')).toBeVisible();
   await expect(page.locator('[data-panel="iss"][data-state="empty"]')).toBeVisible();
   expect(await response?.text()).not.toContain("fixture-secret");

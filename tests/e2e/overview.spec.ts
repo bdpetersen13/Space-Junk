@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 import { stubEarthImagery, test } from "./support/fixtures";
 import { json } from "./support/sources";
 
-const now = '[data-panel="overview-now"]:not([data-state="loading"]):visible';
+const issRow = '[data-panel="overview-now"]:visible [data-now-row="iss"]';
 const iss = '[data-panel="iss"]:not([data-state="loading"]):visible';
 
 test("shares one ISS position across the Overview and tracker and hides unshipped consoles", async ({ app, page }) => {
@@ -11,7 +11,7 @@ test("shares one ISS position across the Overview and tracker and hides unshippe
   await stubEarthImagery(page);
   await page.goto(`${app.url}/?apod=${date}`);
 
-  const row = page.locator(now);
+  const row = page.locator(issRow);
   await expect(row).toHaveAttribute("data-state", "ready");
   const position = row.getByRole("link");
   await expect(position).toHaveAttribute("href", `/panels/iss?apod=${date}`);
@@ -19,12 +19,14 @@ test("shares one ISS position across the Overview and tracker and hides unshippe
   await expect(position.getByText("Live", { exact: true })).toBeVisible();
   await expect(page.locator(iss)).toHaveAttribute("data-state", "ready");
   expect(app.upstream.requests("/iss/")).toHaveLength(1);
-  await expect(page.getByRole("region", { name: "Console summaries" })).toHaveCount(0);
-  await expect(page.locator('[data-panel^="overview-tile-"]')).toHaveCount(0);
-  await expect(page.getByRole("navigation", { name: "Consoles" })).toHaveCount(0);
+  const summaries = page.getByRole("region", { name: "Console summaries" });
+  await expect(summaries.locator('[data-panel^="overview-tile-"]:visible')).toHaveCount(1);
+  await expect(summaries.locator('[data-panel="overview-tile-sun"]:visible')).toBeVisible();
+  const nav = page.getByRole("navigation", { name: "Consoles" });
+  await expect(nav.getByRole("link", { name: "Sun", exact: true })).toHaveAttribute("href", /\/consoles\/sun/);
 
   const footer = page.getByRole("contentinfo");
-  for (const source of ["NASA APOD", "NASA NeoWs", "NASA DONKI", "NASA EONET", "WhereTheISS.at", "NASA GIBS imagery", "NASA Blue Marble"]) {
+  for (const source of ["NASA APOD", "NASA NeoWs", "NOAA SWPC", "NASA EONET", "WhereTheISS.at", "NASA GIBS imagery", "NASA Blue Marble"]) {
     await expect(footer.getByRole("link", { name: source, exact: true })).toHaveAttribute("href", /^https:\/\//);
   }
   await footer.getByRole("link", { name: "How this works" }).click();
@@ -36,7 +38,7 @@ test("reports ISS HTTP failure quietly in Now and keeps the tracker's error and 
   app.upstream.reply("/iss/", json({}, 500));
   await page.goto(app.url);
 
-  const row = page.locator(now);
+  const row = page.locator(issRow);
   await expect(row).toHaveAttribute("data-state", "error");
   await expect(row.getByText("ISS position unavailable")).toHaveAttribute("title", /HTTP 500/);
   await expect(row.getByRole("alert")).toHaveCount(0);
@@ -49,7 +51,7 @@ test("reports ISS HTTP failure quietly in Now and keeps the tracker's error and 
 
 test("keeps a valid no-position response distinct from an upstream failure", async ({ app, page }) => {
   await page.goto(app.url);
-  const row = page.locator(now);
+  const row = page.locator(issRow);
   await expect(row).toHaveAttribute("data-state", "empty");
   await expect(row.getByText("No ISS position")).toBeVisible();
   await expect(row.locator("[data-error-kind]")).toHaveCount(0);

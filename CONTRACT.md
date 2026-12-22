@@ -2,12 +2,12 @@
 
 Status: source and UI contract for the five read-only dashboard panels. Documentation checked 2026-12-06.
 
-The active sources are APOD, NeoWs, DONKI, EONET, and WhereTheISS.at. **EONET replaces EPIC** as the Earth-events source. EPIC is recorded below for migration traceability, but is not an active panel contract.
+The Overview uses APOD, NeoWs, EONET, WhereTheISS.at, and the shared NOAA space-weather feeds. The [Sun console data contract](contracts/sun.md) covers NOAA SWPC, NASA DONKI, SDO, and SOHO. **EONET replaces EPIC** as the Earth-events source. EPIC is recorded below for migration traceability, but is not an active panel contract.
 
 ## Shared request and state rules
 
 - Fetch upstream data in server components through Next.js `fetch` caching. Do not call these sources from client code. Do not return a NASA credential to the browser or store user data.
-- APOD, NeoWs, and DONKI share one server-side NASA credential configuration, request/cache boundary, and conservative application budget of 1,000 upstream calls per rolling hour. Deduplicate/cache requests before they reach a provider; do not keep per-panel copies of the key.
+- APOD and NeoWs share one server-side NASA credential configuration. The application budgets calls to APOD, NeoWs, and DONKI conservatively at 1,000 per rolling hour. Deduplicate/cache requests before they reach a provider; do not keep per-panel copies of the key.
 - NASA documents a default limit of 1,000 requests per rolling hour per API key across `api.nasa.gov`; `DEMO_KEY` is limited to 30 requests/hour and 50/day per IP. NASA documents `X-RateLimit-Limit` and `X-RateLimit-Remaining` headers. These are provider limits for `api.nasa.gov` traffic. Current APOD and DONKI endpoints have moved to other hosts, and their current docs do not confirm that they consume this NASA key quota. The shared 1,000/hour budget for all three panels is therefore an application guardrail; do not describe it as a confirmed shared upstream quota.
 - Use the server-side NASA credential only on an endpoint that documents/requires it. Never add it to a client request.
 - Preserve the panel contract: `ready` means usable data; `empty` means a valid response has no displayable data; `error` means request, parsing, or upstream failure. Rate limiting remains a distinct error cause and must not be rendered as empty data.
@@ -46,16 +46,15 @@ The active sources are APOD, NeoWs, DONKI, EONET, and WhereTheISS.at. **EONET re
 
 - **Endpoint:** `GET https://ccmc.gsfc.nasa.gov/DONKI-API/get/{CME|FLR|GST}?startDate={YYYY-MM-DD}&endDate={YYYY-MM-DD}`. CCMC says endpoint response formats and input parameters were retained during the September 2026 migration from the old host.
 - **Date parameters:** CME, FLR, and GST queries support a maximum 60-day window. Supply both dates for all three; the CME reference marks them required while also describing defaults, and the FLR and GST references describe defaults without marking them required. [Sources: CME](https://ccmc.gsfc.nasa.gov/DONKI-API/swagger-ui/index.html#/DONKI%20API/getCMEs) · [FLR](https://ccmc.gsfc.nasa.gov/DONKI-API/swagger-ui/index.html#/DONKI%20API/getFLRs) · [GST](https://ccmc.gsfc.nasa.gov/DONKI-API/swagger-ui/index.html#/DONKI%20API/getGSTs)
-- **Render fields:** The schema depends on event type. For CME, use `activityID`, `startTime`, `sourceLocation`, `cmeAnalyses[].type`, `cmeAnalyses[].speed`, `note`, and `link`. For solar flares, use `flrID`, `beginTime`, `peakTime`, `endTime`, `classType`, `sourceLocation`, `note`, and `link`. For geomagnetic storms, use `allKpIndex[].kpIndex` and `allKpIndex[].observedTime`. The panel selects the latest observation by its timestamp across all returned storm records. [Sources: CME](https://ccmc.gsfc.nasa.gov/DONKI-API/swagger-ui/index.html#/DONKI%20API/getCMEs) · [FLR](https://ccmc.gsfc.nasa.gov/DONKI-API/swagger-ui/index.html#/DONKI%20API/getFLRs) · [GST schema](https://ccmc.gsfc.nasa.gov/DONKI-API/v3/api-docs)
+- **Render fields:** The schema depends on event type. For CME, use `activityID`, `startTime`, `sourceLocation`, `cmeAnalyses[].type`, `cmeAnalyses[].speed`, `note`, and `link`. For solar flares, use `flrID`, `beginTime`, `peakTime`, `endTime`, `classType`, `sourceLocation`, `note`, and `link`. For geomagnetic storms, use `allKpIndex[].kpIndex` and `allKpIndex[].observedTime`. Storm history lists distinct observations by timestamp, latest first. [Sources: CME](https://ccmc.gsfc.nasa.gov/DONKI-API/swagger-ui/index.html#/DONKI%20API/getCMEs) · [FLR](https://ccmc.gsfc.nasa.gov/DONKI-API/swagger-ui/index.html#/DONKI%20API/getFLRs) · [GST schema](https://ccmc.gsfc.nasa.gov/DONKI-API/v3/api-docs)
 - **Limit:** The current CCMC DONKI API docs publish no request-rate limit. They also do not establish that current DONKI calls consume the `api.nasa.gov` key quota. Keep DONKI behind the shared server-side cache/budget as an application policy.
 - **Documentation:** [NASA Open APIs — DONKI](https://api.nasa.gov/#DONKI) · [CCMC migration announcement](https://ccmc.gsfc.nasa.gov/news/major-updates/) · [Current DONKI API reference](https://ccmc.gsfc.nasa.gov/DONKI-API/swagger-ui/index.html)
 
-### Geomagnetic storm gauge
+### Storm history
 
-- Request GST for the latest 30 UTC dates and cache the result for five minutes. The compact panel shows the latest observed Kp index on a 0–9 gauge. The expanded view also lists earlier distinct observations from the same feed.
-- Round the published Kp estimate to the nearest integer. Values rounding to 0–3 display Quiet, 4 displays Active, and 5–9 display Storm. Kp 4.67–5.33 maps to G1, 5.67–6.33 to G2, 6.67–7.33 to G3, 7.67–8.67 to G4, and 9.00 to G5. The gauge uses segment boundaries at 3.5 and 4.5. [NOAA Space Weather Scales](https://www.spaceweather.gov/noaa-scales-explanation)
-- Mark a reading stale once its observed time is more than six hours old. Six hours allows for two standard three-hour Kp observation intervals. Retain the last value and observed time, mute every band, and show the stale-data hourglass. [NOAA Planetary K-index](https://www.spaceweather.gov/products/planetary-k-index)
-- A successful empty GST list displays Quiet and the date-window message without an observed Kp value or timestamp. A nonempty result without usable observations is a schema error. Request, HTTP, parse, and schema errors remain distinct and offer Retry.
+- Request GST for the latest 30 UTC dates. Cache for 300 seconds with tag `donki-gst`. Show the five most recent distinct observations in the Sun console and the full list in the expanded view.
+- A successful empty list shows “No geomagnetic storms in the last 30 days.” A nonempty list without usable observations is a schema error. Request, HTTP, parse, and schema errors retain their specific messages and offer Retry.
+- The current Kp gauge lives in Space Weather Now and uses [NOAA SWPC's one-minute estimate](contracts/sun.md#2a-1-minute-estimated-kp-gauge-value).
 
 ## 4. EONET (replaces EPIC)
 

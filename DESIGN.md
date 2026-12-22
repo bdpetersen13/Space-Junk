@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Space Junk Mission Desk
-description: A calm, dark observatory dashboard for five read-only space and Earth feeds.
+description: A calm, dark observatory for read-only space and Earth data.
 colors:
   primary: "#68D7DE"
   background: "#071116"
@@ -102,7 +102,7 @@ components:
 
 Space Junk should feel like an observatory at night: measured, quiet, readable, and useful. The selected reference is `design/dashboard-concepts/mission-desk-globe.png`. It is a visual study, not a source of actual NASA data or an exact measurement. The values below are implementation choices matched to its appearance.
 
-The Overview is the home for Astronomy Picture of the Day (APOD) and the entry point to the specialized consoles. APOD stays the largest visual anchor. During the transition, the existing Near-Earth Objects (NeoWs), Space Weather (DONKI), Earth Events (EONET), and ISS Tracker panels appear on the home page until their consoles ship. Earth Events uses a flat map in the compact view and a globe in the expanded view. ISS Tracker shows a globe in both views. Use the current project contract for data and state behavior.
+The Overview is the home for Astronomy Picture of the Day (APOD) and the entry point to the specialized consoles. APOD stays the largest visual anchor. The Sun tile and Now row show current space weather. Storm history lives in the Sun console. Near-Earth Objects (NeoWs), Earth Events (EONET), and ISS Tracker stay on the home page until their consoles ship. Earth Events uses a flat map in the compact view and a globe in the expanded view. ISS Tracker shows a globe in both views. Use the current project contract for data and state behavior.
 
 ## Colors
 
@@ -112,7 +112,7 @@ The `primary` and `accent` tokens share the same cyan. Use it sparingly for pane
 
 Set ordinary text contrast to at least 4.5:1 and large text to at least 3:1 against the actual composited background. Essential non-text indicators and focus boundaries need at least 3:1 against adjacent colors. Test over the lightest imagery allowed underneath glass; add an opaque backing or dark overlay where needed. Decorative borders, noise, and stars need not serve as state indicators.
 
-Use the orbital palette for points and legend swatches. Pair each class with a label or shape and use the standard text tokens for class names. Check swatches against their backing. The `orbit-unknown` swatch needs an opaque `background` backing to meet 3:1. Use the aurora ramp for map fills, with opacity scaled by forecast probability. Pair it with a labeled probability legend and a visible outline where the boundary conveys information. Use scale tokens for labeled status chips on opaque `surface-fallback`.
+Use the orbital palette for points and legend swatches. Pair each class with a label or shape and use the standard text tokens for class names. Check swatches against their backing. The `orbit-unknown` swatch needs an opaque `background` backing to meet 3:1. Use `aurora-low` through `aurora-high` for forecast cells and identify the ramp with the “Forecast aurora intensity” legend. Show the civil twilight boundary so viewers can orient the forecast against Earth's night side. NOAA scale chips show the R, S, or G category with its level and severity word. Use `scale-0` for level 0, `scale-minor` for levels 1–2, and `scale-strong` for levels 3–5 on opaque `surface-fallback`.
 
 ## Typography
 
@@ -122,13 +122,15 @@ Use the front-matter type styles as the source of truth. Panel headings and shor
 
 ## Layout
 
-At desktop widths of 1200px and above, use a 12-column grid with 20px gutters and 32px outer margins. In the Overview, give APOD 8 columns and the Now stack 4 columns. Place console tiles below the hero row as their consoles ship. In the transition-period Panels section, place Near-Earth Objects and Space Weather in a 4/8-column split, then Earth Events and ISS Tracker in an equal split. When a panel moves to its console, its space in the grid is available to the remaining panels.
+At desktop widths of 1200px and above, use a 12-column grid with 20px gutters and 32px outer margins. In the Overview, give APOD 8 columns and the Now stack 4 columns. Place console tiles below the hero row as their consoles ship. In the transition-period Panels section, give Near-Earth Objects a full-width row and place Earth Events and ISS Tracker in an equal split. When a panel moves to its console, its space in the grid is available to the remaining panels.
 
 Each console uses a header with its patch, page heading, and one-line descriptor, followed by a 12-column panel grid and a linked source footer. Align outer panel edges and keep 20px between stacked panels. The APOD image occupies about 68% of its panel width on desktop, with the title and explanation in the remaining area. Crop with `object-fit: cover` without obscuring text. On a 1440px viewport, target roughly 360px for the hero row and 270px for compact map panels. Allow content to increase heights.
 
 Use a 4px base spacing rhythm. Panel padding is 24px on desktop and 16px on narrow screens. Use 8px between related labels and values, 16px between content groups, and 24px between major sections. In tables, use a minimum 40px row height with a 1px divider; keep units and dates legible rather than compressing columns.
 
-From 768px to 1199px, give APOD a full-width row, arrange Now horizontally, and use two columns for console tiles. Give Near-Earth Objects and Space Weather full-width rows and keep the two map panels side by side. Below 768px, use one column and collapse console navigation into a Consoles disclosure when links are available. Place the APOD image above its text. Use 16px page gutters and gaps, avoid page-level horizontal scrolling, and let dense data wrap or scroll inside its own labeled region. Maps and the globe must retain a usable height of at least 200px. Text must remain readable at 200% zoom.
+From 768px to 1199px, give APOD a full-width row, arrange Now horizontally, and use two columns for console tiles. Give Near-Earth Objects a full-width row and keep the two map panels side by side. Below 768px, use one column and collapse console navigation into a Consoles disclosure when links are available. Place the APOD image above its text. Use 16px page gutters and gaps, avoid page-level horizontal scrolling, and let dense data wrap or scroll inside its own labeled region. Maps and the globe must retain a usable height of at least 200px. Text must remain readable at 200% zoom.
+
+In the Sun console on desktop, give Space Weather Now 8 columns and Solar Imagery 4, then split Solar Flares and Solar Wind evenly. Aurora gets 6 columns beside 3 each for Coronal Mass Ejections and Alerts and Forecast. Finish with 8 columns for Solar Cycle 25 and 4 for Storm history. On tablet, give Space Weather Now the full width and pair the remaining panels. On mobile, stack Space Weather Now, Solar Imagery, Solar Flares, Solar Wind, Aurora, Alerts and Forecast, Coronal Mass Ejections, Solar Cycle 25, and Storm history.
 
 ## Elevation & Depth
 
@@ -163,7 +165,7 @@ Keep the panels visually still. In the background, let the faint stars drift slo
 
 ## Voice & Content Strategy
 
-Use concise, factual, calm labels and real units. Identify data timestamps and time zones when relevant. Never present placeholder or illustrative values as live data. Report provider, network, parsing, schema, and rate-limit failures as the distinct causes available from the data layer. Refer to `CONTRACT.md` and `PLAN.md` for required state text and the five feeds; visual design never overrides the panel contract.
+Use concise, factual, calm labels and real units. Identify data timestamps and time zones when relevant. Never present placeholder or illustrative values as live data. Report provider, network, parsing, schema, and rate-limit failures as the distinct causes available from the data layer. Refer to [the project contract](CONTRACT.md) for data and state text; visual design never overrides the panel contract.
 
 ## Components
 
@@ -173,9 +175,9 @@ Use concise, factual, calm labels and real units. Identify data timestamps and t
 
 **APOD.** Lead with the supplied astronomy image when available; keep the title, date, and readable explanation on the glass surface. A valid item may lack an image or explanation: preserve the item and show the available information. Respect the source's media type and article link.
 
-**NeoWs and DONKI.** Display compact rows or tables with explicit units. Show as many complete NeoWs rows as fit in the dashboard panel and link the remaining count to the expanded list. In DONKI, keep usable events visible when a separate feed fails and show that feed's specific error. Do not decorate every datum with cyan.
+**NeoWs and Storm history.** Display compact rows or tables with explicit units. Show as many complete NeoWs rows as fit in the dashboard panel and link the remaining count to the expanded list. Storm history previews the latest five observations. Keep usable data visible alongside a separate feed's error.
 
-Give the geomagnetic Kp gauge the largest graphic in the Space Weather panel. Use cyan for Quiet, amber for Active, and muted red for Storm. Increase the current arc's stroke weight and add an inner arc in the higher bands. For stale data, mute all three tracks and pair the last observed time with the hourglass icon.
+Give the geomagnetic Kp gauge the largest graphic in Space Weather Now. Use cyan for Quiet, amber for Active, and muted red for Storm. Increase the current arc's stroke weight and add an inner arc in the higher bands. For stale data, mute all three tracks and pair the last observed time with the hourglass icon.
 
 **EONET.** Use a dark, flat geographic map on the dashboard with muted land and dark water. Use the wildfire, severe storm, volcano, and iceberg icons for their event categories and a neutral marker for everything else. Show the open-event count and a keyboard-accessible event selector. The expanded globe fills the panel until an event is selected, then displays only that event’s details. The expanded event selector appears on keyboard focus. A valid empty response shows the Earth Events mission patch and an empty-state label.
 
