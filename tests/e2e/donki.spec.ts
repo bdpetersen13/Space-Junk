@@ -48,8 +48,9 @@ test("uses the newest observed Kp across GST records and shares it with the expa
 
 for (const { kp, band, title } of [
   { kp: 3.67, band: "active", title: "Active" },
-  { kp: 5.67, band: "active", title: "Active" },
-  { kp: 6, band: "storm", title: "Storm" },
+  { kp: 4.33, band: "active", title: "Active" },
+  { kp: 4.67, band: "storm", title: "Storm · G1 minor" },
+  { kp: 6, band: "storm", title: "Storm · G2 moderate" },
 ]) {
   test(`renders Kp ${kp} in the ${band} band`, async ({ page, gst }) => {
     gst.reply(json([{ allKpIndex: [observation(kp, 1)] }]));

@@ -1,7 +1,8 @@
 import styles from "./donki.module.css";
+import type { KpBand } from "@/lib/sources/swpc/kp-bands";
 
-const quietMax = 3.33;
-const stormMin = 6;
+const quietMax = 3.5;
+const stormMin = 4.5;
 const kpMax = 9;
 const segments = [
   { band: "quiet", start: 0, end: quietMax },
@@ -9,17 +10,10 @@ const segments = [
   { band: "storm", start: stormMin, end: kpMax },
 ] as const;
 
-type KpBand = (typeof segments)[number]["band"];
-export const bandLabels = { quiet: "Quiet", active: "Active", storm: "Storm" };
 const center = { x: 210, y: 204 };
 const radius = 155;
 const gap = 0.13;
 const tickValues = Array.from({ length: kpMax + 1 }, (_, kp) => kp);
-
-export function kpBand(kp: number): KpBand {
-  if (kp <= quietMax) return "quiet";
-  return kp < stormMin ? "active" : "storm";
-}
 
 function point(kp: number, distance: number) {
   const angle = Math.PI * (1 + kp / kpMax);

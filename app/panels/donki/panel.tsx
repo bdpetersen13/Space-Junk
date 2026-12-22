@@ -4,7 +4,8 @@ import { PanelState } from "@/components/dashboard/panel-state";
 import { RetryButton } from "@/components/dashboard/retry-button.client";
 import { retryGst } from "./actions";
 import { getGstReadings, gstStaleAfterMs, type KpObservation } from "./data";
-import { bandLabels, kpBand, KpGauge } from "./kp-gauge";
+import { bandLabel, kpBand } from "@/lib/sources/swpc/kp-bands";
+import { KpGauge } from "./kp-gauge";
 import styles from "./donki.module.css";
 
 const frame = { id: "donki", title: "Space Weather", label: "Geomagnetic storms", expandedHref: "/panels/donki" };
@@ -68,7 +69,7 @@ export async function DonkiPanel({ now, view = "dashboard" }: { now: Date; view?
           <div className={styles.summary}>
             {stale && <Image src="/assets/donki-icons/stale-data.png" width={200} height={200} alt="" unoptimized className={styles.staleIcon} />}
             <div>
-              <Heading className={styles.status}>{stale ? "Stale data" : bandLabels[band]}</Heading>
+              <Heading className={styles.status}>{stale ? "Stale data" : latest ? bandLabel(latest.kp) : "Quiet"}</Heading>
               {latest ? (
                 <dl className={styles.observation}>
                   <dt>{stale ? "Last observed" : "Observed"}</dt>

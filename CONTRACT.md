@@ -53,7 +53,7 @@ The active sources are APOD, NeoWs, DONKI, EONET, and WhereTheISS.at. **EONET re
 ### Geomagnetic storm gauge
 
 - Request GST for the latest 30 UTC dates and cache the result for five minutes. The compact panel shows the latest observed Kp index on a 0–9 gauge. The expanded view also lists earlier distinct observations from the same feed.
-- The dashboard labels Kp values from 0 through 3.33 as Quiet, values above 3.33 and below 6 as Active, and values from 6 through 9 as Storm.
+- Round the published Kp estimate to the nearest integer. Values rounding to 0–3 display Quiet, 4 displays Active, and 5–9 display Storm. Kp 4.67–5.33 maps to G1, 5.67–6.33 to G2, 6.67–7.33 to G3, 7.67–8.67 to G4, and 9.00 to G5. The gauge uses segment boundaries at 3.5 and 4.5. [NOAA Space Weather Scales](https://www.spaceweather.gov/noaa-scales-explanation)
 - Mark a reading stale once its observed time is more than six hours old. Six hours allows for two standard three-hour Kp observation intervals. Retain the last value and observed time, mute every band, and show the stale-data hourglass. [NOAA Planetary K-index](https://www.spaceweather.gov/products/planetary-k-index)
 - A successful empty GST list displays Quiet and the date-window message without an observed Kp value or timestamp. A nonempty result without usable observations is a schema error. Request, HTTP, parse, and schema errors remain distinct and offer Retry.
 
