@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { ApodLoading, ApodPanel } from "@/app/panels/apod/panel";
 import { selectedApodDate } from "@/app/panels/apod/dates";
 import { EonetLoading, EonetPanel } from "@/app/panels/eonet/panel";
-import { IssLoading, IssPanel } from "@/app/panels/iss/panel";
 import { NeoLoading, NeoPanel } from "@/app/panels/neows/panel";
 import { OverviewNowLoading, OverviewNowPanel } from "@/app/panels/overview-now/panel";
 import { ConsoleNav } from "@/components/console/console-nav";
@@ -27,7 +26,6 @@ export default async function Overview({ searchParams }: {
   const transitionPanels = ([
     { id: "neows", console: "near-earth", fallback: <NeoLoading />, panel: <NeoPanel today={today} /> },
     { id: "eonet", console: "earth", fallback: <EonetLoading />, panel: <EonetPanel /> },
-    { id: "iss", console: "orbit", fallback: <IssLoading />, panel: <IssPanel /> },
   ] as const).filter((panel) => !consoles.some(({ slug, shipped }) => slug === panel.console && shipped));
 
   return (
@@ -58,7 +56,7 @@ export default async function Overview({ searchParams }: {
         )}
         {/* Cross-console timeline mounts here once consoles supply events. */}
       </main>
-      <OverviewFooter panels={["apod", "overview-now", ...transitionPanels.map(({ id }) => id)]} />
+      <OverviewFooter panels={["apod", "overview-now", "overview-tile-orbit", ...transitionPanels.map(({ id }) => id)]} />
     </div>
   );
 }

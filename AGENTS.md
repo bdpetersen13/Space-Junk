@@ -4,7 +4,7 @@ Glassmorphic NASA dashboard — 5 live panels, read-only, no user data stored.
 
 ## Stack & runtime 
 - Next.js (App Router), React, TypeScript (`strict`), deployed to Vercel
-- MapLibre GL JS — for both map panels, EO Net, and the ISS panel; it needs no account or token, keeping the project at exactly one credential
+- MapLibre GL JS for 2D maps and surface globes (EONET, ISS, Tiangong, Earth, Sun aurora). Globe.gl (three.js) is used only for the Orbit console’s 3D field. Neither needs an account or token.
 - No separate backend
 - NASA API key — server-side env var only
 - Caching — Next.js `fetch` cache
@@ -20,6 +20,7 @@ Glassmorphic NASA dashboard — 5 live panels, read-only, no user data stored.
 - Put shared provider adapters in `lib/server/sources/<provider>.ts` and pure parsers in `lib/sources/` without a `server-only` import.
 - Reduce large responses inside `fetchSource`'s `select`. Next's data cache refuses entries over 2 MB.
 - Respect the cache intervals, timeouts, and retry rules in `lib/server/politeness.ts`. Never call CelesTrak or Launch Library 2 from the browser, in tests, or in loops.
+- CelesTrak: one download per set per 2-hour update, CSV, stop on any non-200, never from the browser or tests.
 - Give each source a server-only base URL override and register it in `tests/e2e/support/sources.ts`.
 - Leave Cache Components disabled so public Route Handlers can use segment-level `revalidate`.
 

@@ -95,7 +95,7 @@ test("shows only the approaches that fit in the Overview Panels section", async 
   await expect(panel).toHaveAttribute("data-state", "ready");
   await expect(more).toBeVisible();
 
-  async function checkPreview(width: number) {
+  async function checkPreview() {
     await expect.poll(async () => {
       const [last, footer] = await Promise.all([rows.last().boundingBox(), more.boundingBox()]);
       if (!last || !footer) return false;
@@ -110,33 +110,25 @@ test("shows only the approaches that fit in the Overview Panels section", async 
     const order = await panels.locator("[data-panel]:visible").evaluateAll(
       (panels) => panels.map((item) => item.getAttribute("data-panel")),
     );
-    expect(order).toEqual(["neows", "eonet", "iss"]);
-    const [neoPanel, earth, iss] = await Promise.all(order.map(
+    expect(order).toEqual(["neows", "eonet"]);
+    const [neoPanel, earth] = await Promise.all(order.map(
       (id) => panels.locator(`[data-panel="${id}"]:visible`).boundingBox(),
     ));
     const hero = await page.locator('[data-panel="apod"]:visible').boundingBox();
     expect(neoPanel!.y).toBeGreaterThan(hero!.y + hero!.height);
-    expect(Math.min(earth!.y, iss!.y)).toBeGreaterThan(neoPanel!.y + neoPanel!.height);
-    if (width >= 768) {
-      expect(earth!.y).toBe(iss!.y);
-      expect(earth!.x + earth!.width).toBeLessThan(iss!.x);
-      expect(neoPanel!.x + neoPanel!.width).toBeCloseTo(iss!.x + iss!.width, 0);
-    } else {
-      expect(iss!.y).toBeGreaterThan(earth!.y + earth!.height);
-      expect(earth!.width).toBe(neoPanel!.width);
-      expect(iss!.width).toBe(neoPanel!.width);
-    }
+    expect(earth!.y).toBeGreaterThan(neoPanel!.y + neoPanel!.height);
+    expect(earth!.width).toBe(neoPanel!.width);
     return count;
   }
 
-  const desktopCount = await checkPreview(1440);
+  const desktopCount = await checkPreview();
   await page.setViewportSize({ width: 1920, height: 1080 });
   await expect.poll(() => rows.count()).toBeGreaterThan(desktopCount);
-  await checkPreview(1920);
+  await checkPreview();
   await page.setViewportSize({ width: 900, height: 900 });
-  await checkPreview(900);
+  await checkPreview();
   await page.setViewportSize({ width: 390, height: 740 });
-  await checkPreview(390);
+  await checkPreview();
 
   await more.click();
   await expect(page).toHaveURL(/\/panels\/neows\?apod=2026-12-05$/);

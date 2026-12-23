@@ -107,7 +107,7 @@
 @media (min-width: 768px) {
   .panels,
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .panels > :global([data-panel="neows"]) { grid-column: 1 / -1; }
+  .panels > :global(:is([data-panel="neows"], [data-panel="eonet"])) { grid-column: 1 / -1; }
 }
 
 @media (min-width: 1200px) {
@@ -116,7 +116,7 @@
   .hero { grid-template-rows: var(--hero-height); }
   .hero > :global([data-panel="apod"]) { grid-column: 1 / span 8; }
   .hero > :global([data-panel="overview-now"]) { grid-column: 9 / -1; }
-  .panels > :global(:is([data-panel="eonet"], [data-panel="iss"])) { grid-column: span 6; }
+  .panels > :global([data-panel="eonet"]) { grid-column: 1 / -1; }
   .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 

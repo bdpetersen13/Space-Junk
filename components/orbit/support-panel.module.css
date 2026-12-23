@@ -1,0 +1,74 @@
+.content {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px var(--panel-padding) var(--panel-padding);
+}
+
+.content h2,
+.content h3 { color: var(--text-primary); font-size: 14px; font-weight: 500; }
+
+.loading {
+  align-self: start;
+  padding: 8px var(--panel-padding) var(--panel-padding);
+  color: var(--text-muted);
+}
+
+.muted,
+.content :is(footer, small) { font-size: 12px; color: var(--text-secondary); }
+
+.content a { color: var(--accent-soft); text-underline-offset: 3px; }
+
+.tableScroll {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.tableScroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tableScroll :is(th, td) {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--divider);
+  vertical-align: middle;
+  text-align: left;
+}
+
+.tableScroll :is(th, td):first-child { padding-left: 0; }
+.tableScroll :is(th, td):last-child { padding-right: 0; }
+
+.tableScroll thead th { color: var(--text-muted); font-weight: 400; }
+.tableScroll tbody th { font-weight: 500; }
+.numeric { white-space: nowrap; }
+
+.empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-height: 90px;
+  color: var(--text-muted);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 9px;
+  color: var(--accent-soft);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.action:is(:hover, :focus-visible) { background: var(--surface-raised); }

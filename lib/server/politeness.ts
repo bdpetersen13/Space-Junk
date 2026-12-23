@@ -8,7 +8,7 @@ const celestrak = { minRevalidate: 7_200, defaultTimeoutMs: 20_000, stopOnError:
 
 export const providerPolicies = {
   celestrak,
-  "celestrak-socrates": { ...celestrak, minRevalidate: 21_600 },
+  "celestrak-socrates": { ...celestrak, minRevalidate: 50_400 },
   "celestrak-satcat": { ...celestrak, minRevalidate: 86_400 },
   ll2: { minRevalidate: 1_800, defaultTimeoutMs: 8_000, stopOnError: true },
   swpc: { minRevalidate: 60, defaultTimeoutMs: 8_000, stopOnError: false },

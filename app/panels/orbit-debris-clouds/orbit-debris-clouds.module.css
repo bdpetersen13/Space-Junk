@@ -1,0 +1,23 @@
+.cards { grid-template-columns: 1fr; }
+
+.card {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 8px;
+  justify-items: start;
+  align-items: start;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-control);
+  background: var(--surface-fallback);
+}
+
+.card header { display: grid; gap: 3px; }
+.card header time { color: var(--text-muted); font-size: 12px; }
+.card :global(.panel-state) { padding: 0; min-height: 0; text-align: left; justify-items: start; }
+.count { color: var(--text-secondary); }
+.count strong { color: var(--text-primary); }
+
+@media (min-width: 650px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

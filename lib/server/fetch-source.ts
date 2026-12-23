@@ -28,7 +28,13 @@ export type FetchSourceOptions<T = unknown> = CacheOptions & (
   | { select?: undefined; selectVersion?: never }
 );
 
-type SourceError = PanelError & { retrievedAt: number; retryAt?: number; nextAttemptAt?: number };
+export type SourceError = PanelError & {
+  retrievedAt: number;
+  retryAt?: number;
+  nextAttemptAt?: number;
+  httpStatus?: number;
+  permanent?: boolean;
+};
 export type SourceResult<T> = { status: "ready"; data: T; retrievedAt: number } | SourceError;
 
 function rateLimitError(response: Response, source: string, receivedAt: number): SourceError {
@@ -61,6 +67,14 @@ function userAgent() {
   return site ? `SpaceJunkDashboard/1.0 (+${site})` : "SpaceJunkDashboard/1.0";
 }
 
+// Cooldown shared by CelesTrak requests handled by this server instance.
+const shared = globalThis as typeof globalThis & {
+  spaceJunkCelestrakCooldown?: Map<string, { until: number; httpStatus: number }>;
+  spaceJunkCelestrakPending?: Map<string, Promise<SourceResult<unknown>>>;
+};
+const celestrakCooldown = shared.spaceJunkCelestrakCooldown ??= new Map();
+const celestrakPending = shared.spaceJunkCelestrakPending ??= new Map();
+
 export function requestSource(url: URL, options: RequestSourceOptions & { mode: "text" }): Promise<SourceResult<string>>;
 export function requestSource(url: URL, options: RequestSourceOptions): Promise<SourceResult<unknown>>;
 export async function requestSource(
@@ -70,14 +84,26 @@ export async function requestSource(
   const blocked = blockedOrigin(url);
   if (blocked) return blocked;
 
+  const isCelesTrak = provider?.startsWith("celestrak");
+  const cooldown = isCelesTrak ? celestrakCooldown.get(url.origin) : undefined;
+  if (cooldown && Date.now() < cooldown.until) {
+    return {
+      status: "error", kind: "http", httpStatus: cooldown.httpStatus, retrievedAt: Date.now(),
+      detail: `${source} is paused after CelesTrak returned HTTP ${cooldown.httpStatus}.`,
+      retryAt: cooldown.until,
+    };
+  }
+
   try {
     // Under test, reject redirects to live providers before sending another request.
-    const requiredStatus = expectedStatus ?? (provider?.startsWith("celestrak") ? 200 : undefined);
+    const requiredStatus = expectedStatus ?? (isCelesTrak ? 200 : undefined);
     const followRedirects = requiredStatus === undefined;
     const checkRedirects = process.env.UPSTREAM_ALLOWLIST !== undefined && followRedirects;
     const redirect = checkRedirects || !followRedirects ? "manual" : "follow";
     const signal = AbortSignal.timeout(timeoutMs ?? (provider && providerPolicies[provider].defaultTimeoutMs) ?? 8_000);
-    const init: RequestInit = { cache: "no-store", redirect, signal, headers: { "User-Agent": userAgent() } };
+    const headers: HeadersInit = { "User-Agent": userAgent() };
+    if (isCelesTrak) headers["Accept-Encoding"] = "gzip, br";
+    const init: RequestInit = { cache: "no-store", redirect, signal, headers };
     let response = await fetch(url, init);
     if (checkRedirects) {
       let redirectedUrl = url;
@@ -94,16 +120,30 @@ export async function requestSource(
     }
 
     const retrievedAt = Date.now();
-    if (response.status === 429) return rateLimitError(response, source, retrievedAt);
+    if (isCelesTrak && (response.status === 500 || response.status === 503)) {
+      const until = Math.max(retrievedAt + 15 * 60_000, parseRetryAfter(response.headers.get("retry-after"), retrievedAt) ?? 0);
+      const previous = celestrakCooldown.get(url.origin);
+      if (!previous || until > previous.until) {
+        celestrakCooldown.set(url.origin, { until, httpStatus: response.status });
+      }
+    }
+    if (!isCelesTrak && response.status === 429) return rateLimitError(response, source, retrievedAt);
 
     const httpError: SourceError | undefined =
       !response.ok || (requiredStatus !== undefined && response.status !== requiredStatus)
         ? {
           status: "error", kind: "http", detail: `${source} returned HTTP ${response.status}.`, retrievedAt,
           retryAt: parseRetryAfter(response.headers.get("retry-after"), retrievedAt),
+          ...(isCelesTrak && {
+            httpStatus: response.status,
+            permanent: response.status === 301 || response.status === 404,
+          }),
         }
         : undefined;
-    if (httpError && (!rateLimitCode || mode === "text")) return httpError;
+    if (httpError && (!rateLimitCode || mode === "text")) {
+      await response.body?.cancel().catch(() => undefined);
+      return httpError;
+    }
 
     const body = await (httpError ? response.text().catch(() => "") : response.text());
     if (mode === "text") return { status: "ready", data: body, retrievedAt: Date.now() };
@@ -181,16 +221,23 @@ export async function fetchSource(url: URL, options: FetchSourceOptions): Promis
     process.env.UPSTREAM_ALLOWLIST, userAgent(),
   ]);
   async function load() {
-    const pending = pendingRequests.get(key);
+    const requests = provider?.startsWith("celestrak") ? celestrakPending : pendingRequests;
+    const pending = requests.get(key);
     if (pending) return pending;
     const request = reduceForCache(url, options).then((result) => {
       if (result.status !== "error" || !policy || !policy.stopOnError || !provider) return result;
       return { ...result, nextAttemptAt: sourceBackoff(result, provider, revalidate) };
-    }).finally(() => pendingRequests.delete(key));
-    pendingRequests.set(key, request);
+    }).finally(() => requests.delete(key));
+    requests.set(key, request);
     return request;
   }
 
+  // Next includes the callback's source in unstable_cache keys. Turbopack
+  // minifies this helper differently in Route Handlers and Server Components.
+  // Both CelesTrak callers must address the same entry for the same options.
+  if (provider?.startsWith("celestrak")) {
+    load.toString = () => "space-junk-celestrak-loader-v1";
+  }
   const keyParts = ["fetch-source-v1", key];
   const tags = [tag];
   if (options.revalidateOnRead === false || policy && policy.stopOnError) {
@@ -199,7 +246,7 @@ export async function fetchSource(url: URL, options: FetchSourceOptions): Promis
     const cached = await unstable_cache(load, keyParts, { revalidate: false, tags })();
     if (options.revalidateOnRead === false) return cached;
     const now = Date.now();
-    if (cached.status === "error" && !canRetry(cached.nextAttemptAt, now)) return cached;
+    if (cached.status === "error" && (cached.permanent || !canRetry(cached.nextAttemptAt, now))) return cached;
     if (now < cached.retrievedAt + revalidate * 1_000) return cached;
   }
   return unstable_cache(load, keyParts, { revalidate, tags })();

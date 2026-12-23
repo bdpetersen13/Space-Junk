@@ -6,6 +6,7 @@ import { browser } from "react-dom";
 import { PanelFrame, type PanelView } from "@/components/dashboard/panel-frame";
 import { PanelState } from "@/components/dashboard/panel-state";
 import { RetryButton } from "@/components/dashboard/retry-button.client";
+import type { CompactRow } from "@/lib/sources/celestrak/compact";
 import type { PanelResult } from "@/lib/panel-result";
 import { retryIss } from "./actions";
 import { IssMap } from "./iss-map.client";
@@ -102,10 +103,11 @@ function StateIcon({ kind }: { kind: "signal-loss" | "request-failed" }) {
   return <Image className={styles.stateIcon} src={`/assets/iss-icons/iss-marker-${kind}@2x.png`} alt="" width={32} height={32} unoptimized />;
 }
 
-export function IssTracker({ result, view, history }: {
+export function IssTracker({ result, view, history, prediction }: {
   result: PanelResult<IssPosition>;
   view: PanelView;
   history: Promise<IssCoordinates[]> | null;
+  prediction: Promise<CompactRow | null> | null;
 }) {
   const recent = useSyncExternalStore(subscribe, () => observations, () => noObservations);
   const current = result.status === "ready" ? result.data : null;
@@ -128,7 +130,7 @@ export function IssTracker({ result, view, history }: {
   }
 
   return (
-    <PanelFrame {...issPanelFrame} view={view} state={state}>
+    <PanelFrame {...issPanelFrame} expandedHref="/panels/iss?from=orbit" view={view} state={state}>
       {current && history && <Suspense fallback={null}><IssHistory history={history} position={current} /></Suspense>}
       {result.status === "error" ? (
         <PanelState state="error" title="Connection failed" error={result} icon={<StateIcon kind="request-failed" />} headingLevel={view === "expanded" ? 2 : 3}>
@@ -137,10 +139,7 @@ export function IssTracker({ result, view, history }: {
       ) : position ? (
         <div className={styles.tracker} data-freshness={last ? "stale" : "live"}>
           <div className={styles.viewport}>
-            <IssMap position={position} stale={Boolean(last)} track={track} />
-            {!last && position.footprintDiameterKm !== null && (
-              <p className={styles.legend}><span aria-hidden="true" /> Ground coverage</p>
-            )}
+            <IssMap position={position} stale={Boolean(last)} track={track} prediction={prediction} />
           </div>
           <div className={styles.telemetry}>
             {lastKnownAt !== null ? (

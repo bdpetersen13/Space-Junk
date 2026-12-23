@@ -88,7 +88,7 @@ test("opens a full-size globe and keeps the ISS marker the same size when zoomin
   await page.setViewportSize({ width: 1280, height: 900 });
   const imagery = page.waitForResponse((response) => response.url().includes("BlueMarble_ShadedRelief_Bathymetry") && response.ok());
   const startedAt = Date.now();
-  await page.goto(`${iss.url}/?apod=2026-12-05`);
+  await page.goto(`${iss.url}/consoles/orbit?apod=2026-12-05`);
   const panel = page.locator(panelSelector);
   const canvas = panel.locator("canvas.maplibregl-canvas");
   await expect(panel).toHaveAttribute("data-state", "ready");
@@ -112,7 +112,7 @@ test("opens a full-size globe and keeps the ISS marker the same size when zoomin
   const compact = await canvas.boundingBox();
 
   await panel.getByRole("link", { name: "ISS Tracker" }).click();
-  await expect(page).toHaveURL(/\/panels\/iss\?apod=2026-12-05$/);
+  await expect(page).toHaveURL(/\/panels\/iss\?apod=2026-12-05&from=orbit$/);
   await expect(panel.getByRole("heading", { level: 1, name: "ISS Tracker" })).toBeVisible();
   await expect(observed).toHaveAttribute("datetime", observedAt!);
   await expect(observed).toHaveText(localTimestamp(observedAt!));
@@ -138,8 +138,8 @@ test("opens a full-size globe and keeps the ISS marker the same size when zoomin
     width: node.width,
     height: node.height,
   }))).toEqual({ width: resized!.width, height: resized!.height });
-  await page.getByRole("link", { name: "Back to dashboard" }).click();
-  await expect(page).toHaveURL(/\/\?apod=2026-12-05$/);
+  await page.getByRole("link", { name: "Back to Orbit" }).click();
+  await expect(page).toHaveURL(/\/consoles\/orbit\?apod=2026-12-05(?:&from=orbit)?$/);
 });
 
 test("keeps the most recent marker and observed trail during signal loss, then resumes live tracking", async ({ page, iss }) => {

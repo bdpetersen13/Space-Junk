@@ -1,3 +1,6 @@
+import { gpHeader } from "../../fixtures/celestrak/gp";
+import { satcatFixture } from "../../fixtures/celestrak/satcat";
+import { socratesFixture } from "../../fixtures/celestrak/socrates";
 import { readFileSync } from "node:fs";
 import { swpcProduct } from "../../fixtures/swpc/products";
 
@@ -30,6 +33,17 @@ export function swpcReply(url: URL): Response {
   return payload === undefined ? json({}, 404) : json(payload);
 }
 
+export function celestrakReply(url: URL): Response {
+  if (url.pathname.endsWith("/gp.php")) return { body: `${gpHeader}\r\n`, headers: { "Content-Type": "text/csv" } };
+  if (url.pathname.endsWith("/table-socrates.php")) {
+    return { body: socratesFixture("empty"), headers: { "Content-Type": "text/html" } };
+  }
+  if (url.pathname.endsWith("/records.php")) {
+    return { body: satcatFixture(Number(url.searchParams.get("CATNR"))), headers: { "Content-Type": "text/csv" } };
+  }
+  return json({}, 404);
+}
+
 export const sources: readonly Source[] = [
   { env: "APOD_API_URL", prefix: "/apod-basic/", defaultReply: json([]) },
   { env: "DONKI_GST_API_URL", prefix: "/gst/", defaultReply: json([]) },
@@ -38,6 +52,7 @@ export const sources: readonly Source[] = [
   { env: "ISS_API_URL", prefix: "/iss/", defaultReply: json({}) },
   { env: "NEOWS_API_URL", prefix: "/neo/", suffix: "/feed",
     defaultReply: json({ element_count: 0, near_earth_objects: {} }) },
+  { env: "CELESTRAK_BASE_URL", prefix: "/celestrak/", defaultReply: celestrakReply },
   { env: "SWPC_BASE_URL", prefix: "/swpc/", defaultReply: swpcReply },
   { env: "DONKI_BASE_URL", prefix: "/donki/", defaultReply: json([]) },
   { env: "SDO_IMAGE_BASE_URL", prefix: "/sdo/", defaultReply: imageReply },

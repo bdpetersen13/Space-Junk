@@ -7,7 +7,7 @@ const panelSources = {
   "overview-now": [issTelemetry, { name: "NOAA SWPC", href: "https://www.spaceweather.gov/" }],
   neows: [{ name: "NASA NeoWs", href: "https://api.nasa.gov/#NeoWS" }],
   eonet: [{ name: "NASA EONET", href: "https://eonet.gsfc.nasa.gov/" }, gibs],
-  iss: [issTelemetry, gibs],
+  "overview-tile-orbit": [{ name: "CelesTrak", href: "https://celestrak.org/" }],
 };
 
 export function OverviewFooter({ panels }: { panels: readonly (keyof typeof panelSources)[] }) {

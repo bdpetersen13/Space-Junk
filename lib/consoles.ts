@@ -10,7 +10,7 @@ export const consoles = [
   { slug: "sun", name: "Sun", descriptor: "Space weather from the Sun to Earth",
     patch: "/assets/mission-patches/space-weather.webp", shipped: true },
   { slug: "orbit", name: "Orbit", descriptor: "Everything we track around Earth",
-    patch: "/assets/mission-patches/orbit.webp", shipped: false },
+    patch: "/assets/mission-patches/orbit.webp", shipped: true },
   { slug: "earth", name: "Earth", descriptor: "The planet today",
     patch: "/assets/mission-patches/earth-events.webp", shipped: false },
   { slug: "launches-crew", name: "Launches & Crew", descriptor: "Who's going up, and who's up there",

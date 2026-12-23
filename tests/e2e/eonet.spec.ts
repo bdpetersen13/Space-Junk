@@ -85,7 +85,7 @@ test("opens a single event's details from the expanded globe and restores the fu
   await expect(map).toHaveAccessibleName("Interactive Earth globe of open events");
   await expect(panel.locator('[data-map-status="ready"]')).toBeVisible();
   const expanded = (await map.boundingBox())!;
-  expect(expanded.width).toBeGreaterThan(compact.width);
+  expect(expanded.width).toBeGreaterThanOrEqual(compact.width);
   expect(expanded.height).toBeGreaterThan(compact.height * 1.5);
   expect(expanded.height).toBeLessThan(900);
 

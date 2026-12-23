@@ -1,8 +1,8 @@
 # Data Source Contract
 
-Status: source and UI contract for the five read-only dashboard panels. Documentation checked 2026-12-06.
+This contract covers the read-only Overview and the original panels. Linked console contracts cover specialized sources and derived data.
 
-The Overview uses APOD, NeoWs, EONET, WhereTheISS.at, and the shared NOAA space-weather feeds. The [Sun console data contract](contracts/sun.md) covers NOAA SWPC, NASA DONKI, SDO, and SOHO. **EONET replaces EPIC** as the Earth-events source. EPIC is recorded below for migration traceability, but is not an active panel contract.
+The Overview uses APOD, NeoWs, EONET, WhereTheISS.at, the shared NOAA space-weather feeds, and the Orbit summary. The [Orbit data contract](contracts/orbit.md) covers CelesTrak GP, SOCRATES, and SATCAT. The [Sun console data contract](contracts/sun.md) covers NOAA SWPC, NASA DONKI, SDO, and SOHO. **EONET replaces EPIC** as the Earth-events source. EPIC is recorded below for migration traceability, but is not an active panel contract.
 
 ## Shared request and state rules
 
@@ -77,6 +77,7 @@ EPIC is not an active source. The previously reviewed EPIC metadata fields were 
 - **Limit:** Roughly one request per second. The service says to monitor its `X-Rate-Limit` response headers. No authentication is required.
 - **Failure signal:** By default, success is HTTP 2xx; failure is a non-2xx status plus a JSON object with `error` and `status`. With `suppress_response_codes=true`, the HTTP response is forced to 200, so a body `error` property is the failure signal.
 - **Documentation:** [WhereTheISS.at developer documentation](https://wheretheiss.at/w/developer)
+- **Predicted ground track:** the Orbit console labels its next 90 minutes of ISS positions “Predicted” and derives them in the browser from cached CelesTrak OMM elements for catalog number 25544. The existing recent trail still uses observed positions. The tracker retains its observed readout when orbital elements are unavailable.
 
 ## Browser-verifiable acceptance criteria
 
