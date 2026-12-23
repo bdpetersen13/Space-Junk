@@ -110,14 +110,11 @@ test("shows only the approaches that fit in the Overview Panels section", async 
     const order = await panels.locator("[data-panel]:visible").evaluateAll(
       (panels) => panels.map((item) => item.getAttribute("data-panel")),
     );
-    expect(order).toEqual(["neows", "eonet"]);
-    const [neoPanel, earth] = await Promise.all(order.map(
-      (id) => panels.locator(`[data-panel="${id}"]:visible`).boundingBox(),
-    ));
+    expect(order).toEqual(["neows"]);
+    const neoPanel = await panel.boundingBox();
     const hero = await page.locator('[data-panel="apod"]:visible').boundingBox();
     expect(neoPanel!.y).toBeGreaterThan(hero!.y + hero!.height);
-    expect(earth!.y).toBeGreaterThan(neoPanel!.y + neoPanel!.height);
-    expect(earth!.width).toBe(neoPanel!.width);
+    expect(neoPanel!.width).toBeCloseTo((await panels.boundingBox())!.width, 0);
     return count;
   }
 

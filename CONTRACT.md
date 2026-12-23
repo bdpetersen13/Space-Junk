@@ -2,7 +2,7 @@
 
 This contract covers the read-only Overview and the original panels. Linked console contracts cover specialized sources and derived data.
 
-The Overview uses APOD, NeoWs, EONET, WhereTheISS.at, the shared NOAA space-weather feeds, and the Orbit summary. The [Orbit data contract](contracts/orbit.md) covers CelesTrak GP, SOCRATES, and SATCAT. The [Sun console data contract](contracts/sun.md) covers NOAA SWPC, NASA DONKI, SDO, and SOHO. **EONET replaces EPIC** as the Earth-events source. EPIC is recorded below for migration traceability, but is not an active panel contract.
+The Overview uses APOD, NeoWs, WhereTheISS.at, and shared data for the Sun, Orbit, and Earth tiles. The [Sun data contract](contracts/sun.md) covers NOAA SWPC, NASA DONKI, SDO, and SOHO. The [Orbit data contract](contracts/orbit.md) covers CelesTrak GP, SOCRATES, and SATCAT. The [Earth data contract](contracts/earth.md) covers the globe imagery, hazards, vital signs, and EPIC photography.
 
 ## Shared request and state rules
 
@@ -56,7 +56,7 @@ The Overview uses APOD, NeoWs, EONET, WhereTheISS.at, the shared NOAA space-weat
 - A successful empty list shows “No geomagnetic storms in the last 30 days.” A nonempty list without usable observations is a schema error. Request, HTTP, parse, and schema errors retain their specific messages and offer Retry.
 - The current Kp gauge lives in Space Weather Now and uses [NOAA SWPC's one-minute estimate](contracts/sun.md#2a-1-minute-estimated-kp-gauge-value).
 
-## 4. EONET (replaces EPIC)
+## 4. NASA EONET (Earth Events)
 
 - **Endpoint:** `GET https://eonet.gsfc.nasa.gov/api/v3/events/geojson?status=open&days=30&limit=50`. Use the GeoJSON response directly as the MapLibre source and cache it server-side for five minutes.
 - **Render fields:** Per feature, `properties.id`, `properties.title`, optional `properties.description`, `properties.link`, `properties.closed`, `properties.categories[].title`, `properties.sources[].id`/`url`, and optional `properties.magnitudeValue`/`magnitudeUnit`/`magnitudeDescription`; use top-level `geometry.type` and `geometry.coordinates` for the map. The live GeoJSON example uses `id` and `url` for embedded sources; the separate source catalog has a different shape. [Sources: GeoJSON example](https://eonet.gsfc.nasa.gov/api/v3/events/geojson?limit=5) · [EONET v3 documentation](https://eonet.gsfc.nasa.gov/docs/v3)
@@ -66,9 +66,7 @@ The Overview uses APOD, NeoWs, EONET, WhereTheISS.at, the shared NOAA space-weat
 - **Limit:** EONET’s v3 docs define `limit` as the maximum number of events returned, not a request-rate limit. No request-rate limit is published in the EONET docs. The endpoint has no `api.nasa.gov` key parameter.
 - **Documentation:** [EONET v3 API documentation](https://eonet.gsfc.nasa.gov/docs/v3) · [EONET API overview](https://eonet.gsfc.nasa.gov/)
 
-### EPIC migration note
-
-EPIC is not an active source. The previously reviewed EPIC metadata fields were `image`, `date`, and `caption` (with `centroid_coordinates` optional for a map); its docs published no EPIC-specific rate limit. Calls through the `api.nasa.gov` mirror would use that service’s shared key quota. Replace the EPIC panel/feed with EONET rather than building a new EPIC integration.
+The Earth console uses this cached EONET response for its Earth Events panel, globe overlay, and Overview tile. DSCOVR full-disk photographs come from the separate keyless [NASA EPIC feed](contracts/earth.md#9-nasa-epic-dscovr).
 
 ## 5. WhereTheISS.at
 

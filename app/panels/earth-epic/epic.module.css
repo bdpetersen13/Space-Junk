@@ -1,0 +1,76 @@
+.player {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: 0;
+  padding: 0 var(--panel-padding, 16px) var(--panel-padding, 16px);
+}
+
+.latest, .caption, .controls, .loading { color: var(--text-secondary); font-size: 12px; }
+.latest, .caption { text-align: center; }
+.latest time, .controls output { color: var(--text-primary); }
+.caption { max-width: 54ch; }
+
+.disk {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 440px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: #000;
+  box-shadow: 0 0 28px rgb(0 0 0 / 32%);
+}
+
+.disk img { object-fit: contain; }
+.placeholder {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 16ch;
+  color: var(--text-secondary);
+  text-align: center;
+}
+.placeholder svg { color: var(--accent-soft); }
+
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  width: min(100%, 440px);
+}
+.scrubberLabel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  grid-column: 1 / -1;
+}
+.controls input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.play {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.play:hover { border-color: var(--accent-soft); }
+.loading { padding: 20px var(--panel-padding, 16px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .play { display: none; }
+}

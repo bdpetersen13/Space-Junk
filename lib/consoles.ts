@@ -12,7 +12,7 @@ export const consoles = [
   { slug: "orbit", name: "Orbit", descriptor: "Everything we track around Earth",
     patch: "/assets/mission-patches/orbit.webp", shipped: true },
   { slug: "earth", name: "Earth", descriptor: "The planet today",
-    patch: "/assets/mission-patches/earth-events.webp", shipped: false },
+    patch: "/assets/mission-patches/earth-events.webp", shipped: true },
   { slug: "launches-crew", name: "Launches & Crew", descriptor: "Who's going up, and who's up there",
     patch: "/assets/mission-patches/launches-crew.webp", shipped: false },
   { slug: "deep-space", name: "Deep Space", descriptor: "Who's out there, how far, and what they see",

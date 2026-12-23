@@ -17,7 +17,7 @@
   background: #102025;
 }
 
-.map {
+.viewport > .map {
   position: absolute;
   inset: 0;
 }

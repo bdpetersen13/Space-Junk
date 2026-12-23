@@ -1,12 +1,16 @@
 import styles from "./overview.module.css";
 
-const gibs = { name: "NASA GIBS imagery", href: "https://www.earthdata.nasa.gov/data/tools/gibs" };
 const issTelemetry = { name: "WhereTheISS.at", href: "https://wheretheiss.at/" };
 const panelSources = {
   apod: [{ name: "NASA APOD", href: "https://www.nasa.gov/get-involved/astronomy-picture-of-the-day-apod/" }],
   "overview-now": [issTelemetry, { name: "NOAA SWPC", href: "https://www.spaceweather.gov/" }],
   neows: [{ name: "NASA NeoWs", href: "https://api.nasa.gov/#NeoWS" }],
-  eonet: [{ name: "NASA EONET", href: "https://eonet.gsfc.nasa.gov/" }, gibs],
+  "overview-tile-earth": [
+    { name: "NASA EONET", href: "https://eonet.gsfc.nasa.gov/" },
+    { name: "USGS", href: "https://earthquake.usgs.gov/earthquakes/" },
+    { name: "GDACS", href: "https://www.gdacs.org/" },
+    { name: "NOAA Global Monitoring Laboratory", href: "https://gml.noaa.gov/ccgg/trends/" },
+  ],
   "overview-tile-orbit": [{ name: "CelesTrak", href: "https://celestrak.org/" }],
 };
 

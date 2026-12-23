@@ -12,6 +12,7 @@
     "test:e2e": "npm run build && playwright test --project=e2e"
   },
   "dependencies": {
+    "fast-xml-parser": "^5.12.1",
     "globe.gl": "^2.46.2",
     "maplibre-gl": "^6.23.0",
     "next": "^16.5.0",

@@ -1,0 +1,31 @@
+.earth :global(.console-grid) > :global([data-panel="earth-now"]) { grid-area: globe; }
+.earth :global(.console-grid) > :global([data-panel="earth-epic"]) { grid-area: epic; }
+.earth :global(.console-grid) > :global([data-panel="earth-quakes"]) { grid-area: quakes; }
+.earth :global(.console-grid) > :global([data-panel="earth-disasters"]) { grid-area: disasters; }
+.earth :global(.console-grid) > :global([data-panel="earth-storms"]) { grid-area: storms; }
+.earth :global(.console-grid) > :global([data-panel="eonet"]) { grid-area: events; }
+.earth :global(.console-grid) > :global([data-panel="earth-vitals"]) { grid-area: vitals; }
+
+.earth :global(.console-grid) {
+  grid-template-areas: "globe" "quakes" "disasters" "storms" "events" "vitals" "epic";
+  reading-flow: grid-rows;
+}
+
+@media (min-width: 768px) {
+  .earth :global(.console-grid) {
+    grid-template-areas:
+      "globe globe globe globe globe globe globe globe globe globe globe globe"
+      "epic epic epic epic epic epic vitals vitals vitals vitals vitals vitals"
+      "quakes quakes quakes quakes quakes quakes disasters disasters disasters disasters disasters disasters"
+      "storms storms storms storms storms storms events events events events events events";
+  }
+}
+
+@media (min-width: 1200px) {
+  .earth :global(.console-grid) {
+    grid-template-areas:
+      "globe globe globe globe globe globe globe globe epic epic epic epic"
+      "quakes quakes quakes quakes disasters disasters disasters disasters storms storms storms storms"
+      "events events events events events events vitals vitals vitals vitals vitals vitals";
+  }
+}

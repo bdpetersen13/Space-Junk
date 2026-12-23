@@ -20,14 +20,15 @@ test("shares one ISS position across the Overview and tracker and hides unshippe
   await expect(page.locator(iss)).toHaveCount(0);
   expect(app.upstream.requests("/iss/")).toHaveLength(1);
   const summaries = page.getByRole("region", { name: "Console summaries" });
-  await expect(summaries.locator('[data-panel^="overview-tile-"]:visible')).toHaveCount(2);
+  await expect(summaries.locator('[data-panel^="overview-tile-"]:visible')).toHaveCount(3);
   await expect(summaries.locator('[data-panel="overview-tile-sun"]:visible')).toBeVisible();
   await expect(summaries.locator('[data-panel="overview-tile-orbit"]:visible')).toBeVisible();
+  await expect(summaries.locator('[data-panel="overview-tile-earth"]:visible')).toBeVisible();
   const nav = page.getByRole("navigation", { name: "Consoles" });
   await expect(nav.getByRole("link", { name: "Sun", exact: true })).toHaveAttribute("href", /\/consoles\/sun/);
 
   const footer = page.getByRole("contentinfo");
-  for (const source of ["CelesTrak", "NASA APOD", "NASA NeoWs", "NOAA SWPC", "NASA EONET", "WhereTheISS.at", "NASA GIBS imagery", "NASA Blue Marble"]) {
+  for (const source of ["CelesTrak", "NASA APOD", "NASA NeoWs", "NOAA SWPC", "NASA EONET", "WhereTheISS.at", "USGS", "GDACS", "NOAA Global Monitoring Laboratory", "NASA Blue Marble"]) {
     await expect(footer.getByRole("link", { name: source, exact: true })).toHaveAttribute("href", /^https:\/\//);
   }
   await footer.getByRole("link", { name: "How this works" }).click();

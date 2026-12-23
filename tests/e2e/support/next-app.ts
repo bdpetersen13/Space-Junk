@@ -27,11 +27,24 @@ function readyUrl(child: ChildProcess) {
   });
 }
 
-export async function withNextApp(origin: string, nasaKey: string, runTest: (url: string) => Promise<void>) {
+export async function withNextApp(
+  origin: string,
+  nasaKey: string,
+  runTest: (url: string) => Promise<void>,
+  { retrievalClockOffsetMs }: { retrievalClockOffsetMs?: number } = {},
+) {
   const overrides = Object.fromEntries(sources.map(({ env, prefix, suffix = "" }) => (
     [env, `${origin}${prefix}${randomUUID()}${suffix}`]
   )));
+  // Date.now supplies cache timestamps. Keep new Date() at real time so a test
+  // can exercise an old timestamp without waiting through the source cache.
+  const clockArgs = retrievalClockOffsetMs === undefined ? [] : [
+    "--import", `data:text/javascript,${encodeURIComponent(
+      `const clock = Date.now; Date.now = () => clock() + ${Number(retrievalClockOffsetMs)};`,
+    )}`,
+  ];
   const child = spawn(process.execPath, [
+    ...clockArgs,
     require.resolve("next/dist/bin/next"), "start", "--hostname", "127.0.0.1", "--port", "0",
   ], {
     env: { ...process.env, ...overrides, NASA_API_KEY: nasaKey, UPSTREAM_ALLOWLIST: origin },

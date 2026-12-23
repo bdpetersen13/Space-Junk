@@ -52,7 +52,7 @@ const test = base.extend<{ eonet: Fixture<URL> }>({
 test("opens a single event's details from the expanded globe and restores the full map when closed", async ({ page, eonet }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(`${eonet.url}/?apod=2026-12-05`);
+  await page.goto(`${eonet.url}/consoles/earth?apod=2026-12-05`);
   const panel = page.locator(panelSelector);
   await expect(panel).toHaveAttribute("data-state", "ready");
   await expect(panel.getByText("29 active events")).toBeVisible();
@@ -79,7 +79,7 @@ test("opens a single event's details from the expanded globe and restores the fu
   expect(query.has("api_key")).toBe(false);
 
   await panel.getByRole("link", { name: "Earth Events" }).click();
-  await expect(page).toHaveURL(/\/panels\/eonet\?apod=2026-12-05$/);
+  await expect(page).toHaveURL(/\/panels\/eonet\?apod=2026-12-05&from=earth$/);
   await expect(panel.getByRole("heading", { name: "Earth Events", level: 1 })).toBeVisible();
   await expect(map).toBeVisible();
   await expect(map).toHaveAccessibleName("Interactive Earth globe of open events");
@@ -118,8 +118,8 @@ test("opens a single event's details from the expanded globe and restores the fu
   await expect(details.getByRole("heading", { name: "Island volcano" })).toBeVisible();
   expect((await details.boundingBox())!.y).toBeGreaterThan((await map.boundingBox())!.y);
   expect(await page.locator("body").evaluate((body) => body.scrollWidth)).toBe(390);
-  await page.getByRole("link", { name: "Back to dashboard" }).click();
-  await expect(page).toHaveURL(/\/\?apod=2026-12-05$/);
+  await page.getByRole("link", { name: "Back to Earth" }).click();
+  await expect(page).toHaveURL(/\/consoles\/earth\?apod=2026-12-05(?:&from=earth)?$/);
 });
 
 test("shows the Earth Events patch for a successful empty feed", async ({ page, eonet }) => {

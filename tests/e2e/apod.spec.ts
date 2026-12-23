@@ -19,7 +19,7 @@ test("renders the APOD hero in the Overview and caches repeat visits", async ({ 
   await expect(page.locator('[data-state="placeholder"]')).toHaveCount(0);
   await expect(page.locator('[data-panel="neows"][data-state="empty"]')).toBeVisible();
   await expect(page.locator('[data-panel="donki"]')).toHaveCount(0);
-  await expect(page.locator('[data-panel="eonet"][data-state="empty"]')).toBeVisible();
+  await expect(page.locator('[data-panel="eonet"]')).toHaveCount(0);
   await expect(page.locator('[data-panel="iss"]')).toHaveCount(0);
   expect(await response?.text()).not.toContain("fixture-secret");
   expect(apod.requests).toHaveLength(1);

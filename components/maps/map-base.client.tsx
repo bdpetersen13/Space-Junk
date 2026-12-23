@@ -14,13 +14,14 @@ type MapSetup = {
   backgroundId: string;
   camera: Pick<MapOptions, "center" | "zoom" | "bounds" | "fitBoundsOptions" | "renderWorldCopies">;
   imageryPaint?: RasterLayerSpecification["paint"];
+  showDefaultImagery?: boolean;
   overlay?: Partial<LayerStyle>;
   fitGlobe?: { minInitialSize: number; zoomForSize: (size: number) => number };
 };
 
 const noLayers: readonly MapLayer[] = [];
 
-function mapStyle({ projection, backgroundId, imageryPaint, overlay }: MapSetup): StyleSpecification {
+function mapStyle({ projection, backgroundId, imageryPaint, showDefaultImagery = true, overlay }: MapSetup): StyleSpecification {
   return {
     version: 8,
     projection: { type: projection },
@@ -30,10 +31,10 @@ function mapStyle({ projection, backgroundId, imageryPaint, overlay }: MapSetup)
       "sky-color": "#071116",
       "sky-horizon-blend": 0.12,
     } : undefined,
-    sources: { "earth-imagery": earthImagerySource, ...overlay?.sources },
+    sources: { ...(showDefaultImagery ? { "earth-imagery": earthImagerySource } : {}), ...overlay?.sources },
     layers: [
       { id: backgroundId, type: "background", paint: { "background-color": "#102025" } },
-      { ...earthImageryLayer, paint: { ...earthImageryLayer.paint, ...imageryPaint } },
+      ...(showDefaultImagery ? [{ ...earthImageryLayer, paint: { ...earthImageryLayer.paint, ...imageryPaint } }] : []),
       ...(overlay?.layers ?? []),
     ],
   };

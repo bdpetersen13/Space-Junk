@@ -11,6 +11,7 @@ type RequestSourceOptions = {
   timeoutMs?: number;
   expectedStatus?: number;
   rateLimitCode?: string;
+  httpErrorMessageField?: string;
 };
 
 type CacheOptions = RequestSourceOptions & {
@@ -79,7 +80,7 @@ export function requestSource(url: URL, options: RequestSourceOptions & { mode: 
 export function requestSource(url: URL, options: RequestSourceOptions): Promise<SourceResult<unknown>>;
 export async function requestSource(
   url: URL,
-  { source, provider, mode = "json", timeoutMs, expectedStatus, rateLimitCode }: RequestSourceOptions,
+  { source, provider, mode = "json", timeoutMs, expectedStatus, rateLimitCode, httpErrorMessageField }: RequestSourceOptions,
 ): Promise<SourceResult<unknown>> {
   const blocked = blockedOrigin(url);
   if (blocked) return blocked;
@@ -140,6 +141,15 @@ export async function requestSource(
           }),
         }
         : undefined;
+    if (httpError && response.status === 400 && httpErrorMessageField) {
+      const body: unknown = await response.json().catch(() => null);
+      const message = body && typeof body === "object"
+        ? (body as Record<string, unknown>)[httpErrorMessageField]
+        : null;
+      return typeof message === "string" && message.trim()
+        ? { ...httpError, detail: `${httpError.detail} ${message.trim().slice(0, 300)}` }
+        : httpError;
+    }
     if (httpError && (!rateLimitCode || mode === "text")) {
       await response.body?.cancel().catch(() => undefined);
       return httpError;
@@ -211,7 +221,7 @@ export async function fetchSource(url: URL, options: FetchSourceOptions): Promis
   if (blocked) return blocked;
 
   // Explicit options identify the cache entry, including the version of any closed-over selector.
-  const { tag, source, provider, mode = "json", timeoutMs, expectedStatus, rateLimitCode, selectVersion, maxCachedBytes } = options;
+  const { tag, source, provider, mode = "json", timeoutMs, expectedStatus, rateLimitCode, httpErrorMessageField, selectVersion, maxCachedBytes } = options;
   const policy = provider && providerPolicies[provider];
   const revalidate = policy
     ? enforceMinRevalidate(provider, options.revalidate, policy.minRevalidate, process.env.NODE_ENV === "development")
@@ -219,6 +229,7 @@ export async function fetchSource(url: URL, options: FetchSourceOptions): Promis
   const key = JSON.stringify([
     url.href, tag, source, provider, mode, timeoutMs, expectedStatus, rateLimitCode, revalidate, selectVersion, maxCachedBytes,
     process.env.UPSTREAM_ALLOWLIST, userAgent(),
+    ...(httpErrorMessageField ? [["httpErrorMessageField", httpErrorMessageField]] : []),
   ]);
   async function load() {
     const requests = provider?.startsWith("celestrak") ? celestrakPending : pendingRequests;
