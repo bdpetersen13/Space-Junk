@@ -1,0 +1,157 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 var(--panel-padding) 16px;
+  min-width: 0;
+}
+
+.loading {
+  display: grid;
+  gap: 10px;
+  padding: 12px var(--panel-padding) 16px;
+}
+
+.loading > span[aria-hidden="true"] {
+  height: 14px;
+  width: 72%;
+  border-radius: var(--radius-control);
+  background: var(--surface-raised);
+}
+
+.headerMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.metric {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.glyph {
+  color: var(--accent-soft);
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.runStamp {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid rgba(227, 189, 134, 0.32);
+  background: rgba(23, 42, 48, 0.55);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.filterNote {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.toggleButton {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.toggleButton:hover {
+  border-color: var(--accent-soft);
+}
+
+.tableWrap {
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.table thead th {
+  padding: 4px 5px;
+  border-bottom: 1px solid var(--divider);
+  color: var(--text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.table tbody :is(th, td) {
+  padding: 6px 5px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.table :is(th, td):first-child {
+  padding-left: 0;
+}
+
+.table :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.objectButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.objectButton:hover {
+  color: var(--accent-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.number {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.unitCaption {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.emptyFilter {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}

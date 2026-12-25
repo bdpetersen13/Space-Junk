@@ -23,7 +23,7 @@ export default async function Overview({ searchParams }: {
   const today = now.toISOString().slice(0, 10);
   const apodDate = selectedApodDate((await searchParams).apod, today);
   const transitionPanels = ([
-    { id: "neows", console: "near-earth", fallback: <NeoLoading />, panel: <NeoPanel today={today} /> },
+    { id: "neows", console: "near-earth", fallback: <NeoLoading />, panel: <NeoPanel /> },
   ] as const).filter((panel) => !consoles.some(({ slug, shipped }) => slug === panel.console && shipped));
 
   return (
