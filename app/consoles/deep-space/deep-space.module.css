@@ -1,0 +1,24 @@
+.deepSpace :global(.console-grid) > :global([data-panel="dsn-now"]) { grid-area: dsn; }
+.deepSpace :global(.console-grid) > :global([data-panel="deep-space-distances"]) { grid-area: distances; }
+.deepSpace :global(.console-grid) > :global([data-panel="deep-space-spotlight"]) { grid-area: spotlight; }
+.deepSpace :global(.console-grid) > :global([data-panel="deep-space-mars"]) { grid-area: mars; }
+.deepSpace :global(.console-grid) > :global([data-panel="deep-space-exoplanets"]) { grid-area: exoplanets; }
+
+.deepSpace :global(.console-grid) {
+  grid-template-areas:
+    "dsn"
+    "distances"
+    "spotlight"
+    "mars"
+    "exoplanets";
+  reading-flow: grid-rows;
+}
+
+@media (min-width: 768px) {
+  .deepSpace :global(.console-grid) {
+    grid-template-areas:
+      "dsn dsn dsn dsn dsn dsn dsn dsn dsn dsn dsn dsn"
+      "distances distances distances distances distances distances spotlight spotlight spotlight spotlight spotlight spotlight"
+      "mars mars mars mars mars mars exoplanets exoplanets exoplanets exoplanets exoplanets exoplanets";
+  }
+}

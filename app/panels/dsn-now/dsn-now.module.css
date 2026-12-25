@@ -1,0 +1,279 @@
+.body {
+  display: grid;
+  align-content: space-between;
+  gap: 16px;
+  padding: 0 var(--panel-padding) var(--panel-padding);
+}
+
+.skeleton {
+  height: 210px;
+  border-radius: var(--radius-control);
+  background: var(--surface-raised);
+}
+
+.statusBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+
+.statusHeadline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.configWarning {
+  color: var(--warning);
+  font-size: 12px;
+}
+
+.complexGrid {
+  display: grid;
+  gap: 16px;
+}
+
+.complexCard {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--surface-raised) 48%, transparent);
+}
+
+.complexHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.complexTitle {
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.complexRegion {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.complexClock {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.daylightBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-soft);
+}
+
+.dishList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dishItem + .dishItem {
+  border-top: 1px solid var(--divider);
+}
+
+.dishDisclosure {
+  min-width: 0;
+}
+
+.dishSummary,
+.staticDish {
+  display: grid;
+  gap: 8px;
+  padding-block: 10px;
+}
+
+.dishSummary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.dishSummary::-webkit-details-marker {
+  display: none;
+}
+
+.staticDish {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dishTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.dishName {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.targetList {
+  text-align: right;
+}
+
+.targetName {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.dishSummary:hover .targetName {
+  color: var(--accent-soft);
+}
+
+.unknownCode {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.signals {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.signalRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.signalDirection {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+}
+
+.signalRate {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.dishMeta {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-control);
+  background: var(--surface-fallback);
+  font-size: 12px;
+}
+
+.dishMeta > div {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.dishMeta dt {
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.dishMeta dd {
+  margin: 0;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.placeholderActivity {
+  color: var(--text-secondary);
+  font-size: 13px;
+  text-align: right;
+}
+
+.noSpacecraft,
+.noDishes {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.idleStatus {
+  display: inline-flex;
+  align-items: center;
+  justify-self: end;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.footerRow {
+  display: grid;
+  gap: 8px;
+}
+
+.explainer {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.errorActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.externalLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--accent-soft);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.externalLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 768px) {
+  .complexGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
