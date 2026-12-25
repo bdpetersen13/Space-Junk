@@ -1,8 +1,14 @@
 import { Suspense } from "react";
+import { spotlightManifest } from "@/app/panels/deep-space-spotlight/manifest";
 import { consoles } from "@/lib/consoles";
 import { ConsoleTile } from "./console-tile";
+import { SpotlightTeaser } from "./spotlight-teaser.client";
 import { tiles, type ConsoleTileEntry } from "./tiles";
 import styles from "./overview.module.css";
+
+const latestSpotlight = [...spotlightManifest].sort((a, b) =>
+  b.releasedOn.localeCompare(a.releasedOn),
+)[0];
 
 async function Tile({ entry, name, now }: { entry: ConsoleTileEntry; name: string; now: number }) {
   return (
@@ -19,6 +25,9 @@ export function OverviewTiles({ now }: { now: number }) {
   });
   if (entries.length === 0) return null;
 
+  const deepSpaceShipped = consoles.some(({ slug, shipped }) => slug === "deep-space" && shipped);
+  const unoptimized = process.env.UPSTREAM_ALLOWLIST !== undefined;
+
   return (
     <section aria-label="Console summaries" className={styles.tiles}>
       {entries.map(({ entry, name }) => (
@@ -26,6 +35,9 @@ export function OverviewTiles({ now }: { now: number }) {
           <Tile entry={entry} name={name} now={now} />
         </Suspense>
       ))}
+      {deepSpaceShipped && latestSpotlight && (
+        <SpotlightTeaser entry={latestSpotlight} unoptimized={unoptimized} />
+      )}
     </section>
   );
 }

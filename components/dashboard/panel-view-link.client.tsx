@@ -14,9 +14,11 @@ type PanelViewLinkProps = Pick<ComponentProps<typeof Link>,
 // Share the current query between Overview, consoles, and expanded panels.
 export function PanelViewLink({ href, ...props }: PanelViewLinkProps) {
   const query = new URLSearchParams(useSearchParams().toString());
-  const [pathname, targetQuery] = href.split("?", 2);
+  const [withoutHash, hash] = href.split("#", 2);
+  const [pathname, targetQuery] = withoutHash.split("?", 2);
   for (const [key, value] of new URLSearchParams(targetQuery)) query.set(key, value);
-  return <Link href={query.size ? `${pathname}?${query}` : pathname} prefetch={false} {...props} />;
+  const base = query.size ? `${pathname}?${query}` : pathname;
+  return <Link href={hash !== undefined ? `${base}#${hash}` : base} prefetch={false} {...props} />;
 }
 
 export function ExpandedPanelBackLink() {

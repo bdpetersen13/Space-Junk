@@ -212,6 +212,9 @@ h1, h2, h3, p { margin: 0; }
 [data-panel="donki"] { --panel-patch: url("/assets/mission-patches/space-weather.webp"); }
 [data-panel="eonet"] { --panel-patch: url("/assets/mission-patches/earth-events.webp"); }
 [data-panel="iss"] { --panel-patch: url("/assets/mission-patches/iss-tracker.webp"); }
+[data-panel="launches-next"] { --panel-patch: url("/assets/mission-patches/launches-crew.webp"); }
+[data-panel="dsn-now"] { --panel-patch: url("/assets/mission-patches/deep-space.webp"); }
+[data-panel="deep-space-spotlight"] { --panel-patch: url("/assets/mission-patches/observatory-spotlight.webp"); }
 
 [data-panel="apod"]::before {
   top: 8px;

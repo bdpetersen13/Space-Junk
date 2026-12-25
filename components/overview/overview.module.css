@@ -77,6 +77,49 @@
   gap: 8px;
 }
 
+.teaserBody {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 0 var(--panel-padding) var(--panel-padding);
+}
+
+.teaserThumb {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 64px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  background: var(--background-deep);
+}
+
+.teaserImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.teaserCopy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.teaserTitle {
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.teaserMission {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
 .footer {
   margin-top: 32px;
   padding-top: 20px;

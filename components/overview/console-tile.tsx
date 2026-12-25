@@ -4,6 +4,7 @@ import { PanelViewLink } from "@/components/dashboard/panel-view-link.client";
 import { isConsoleSummaryStale, type ConsoleSummary } from "@/lib/console-summary";
 import type { PanelResult } from "@/lib/panel-result";
 import styles from "./overview.module.css";
+import { SkyTilePassLine } from "./sky-tile-pass-line.client";
 
 function compactHeadline(text: string) {
   const characters = Array.from(text);
@@ -49,7 +50,11 @@ export function ConsoleTile({ slug, name, result, emptyHeadline = "No data to di
           )}
           {compactHeadline(headline)}
         </p>
-        {summary?.lines.slice(0, 2).map((line, index) => <p key={index}>{line}</p>)}
+        {slug === "sky" && summary?.lines[0] ? (
+          <SkyTilePassLine defaultLine={summary.lines[0]} />
+        ) : (
+          summary?.lines.slice(0, 2).map((line, index) => <p key={index}>{line}</p>)
+        )}
         {summary?.chips && summary.chips.length > 0 && (
           <div className={styles.chips}>
             {summary.chips.map((chip) => <StatusChip key={chip.label} {...chip} />)}

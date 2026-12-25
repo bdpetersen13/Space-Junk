@@ -2,8 +2,12 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { ApodLoading, ApodPanel } from "@/app/panels/apod/panel";
 import { selectedApodDate } from "@/app/panels/apod/dates";
-import { NeoLoading, NeoPanel } from "@/app/panels/neows/panel";
+import { OverviewAlertsPanel } from "@/app/panels/overview-alerts/panel";
 import { OverviewNowLoading, OverviewNowPanel } from "@/app/panels/overview-now/panel";
+import {
+  OverviewTimelineLoading,
+  OverviewTimelinePanel,
+} from "@/app/panels/overview-timeline/panel";
 import { ConsoleNav } from "@/components/console/console-nav";
 import { DashboardRefresh } from "@/components/dashboard/dashboard-refresh.client";
 import { ObservatoryBackground } from "@/components/dashboard/observatory-background";
@@ -11,7 +15,6 @@ import { DashboardHeader } from "@/components/dashboard/dashboard-header";
 import { OverviewFooter } from "@/components/overview/overview-footer";
 import { OverviewTiles } from "@/components/overview/overview-tiles";
 import styles from "@/components/overview/overview.module.css";
-import { consoles } from "@/lib/consoles";
 
 export const fetchCache = "default-cache";
 
@@ -22,9 +25,6 @@ export default async function Overview({ searchParams }: {
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
   const apodDate = selectedApodDate((await searchParams).apod, today);
-  const transitionPanels = ([
-    { id: "neows", console: "near-earth", fallback: <NeoLoading />, panel: <NeoPanel /> },
-  ] as const).filter((panel) => !consoles.some(({ slug, shipped }) => slug === panel.console && shipped));
 
   return (
     <div className="dashboard">
@@ -32,7 +32,9 @@ export default async function Overview({ searchParams }: {
       <DashboardRefresh />
       <DashboardHeader now={now} navigation={<ConsoleNav />} />
       <main className={styles.overview} aria-label="Overview">
-        {/* Agency alert strip mounts here when its sources have shipped. */}
+        <Suspense fallback={null}>
+          <OverviewAlertsPanel now={now} />
+        </Suspense>
         <div className={styles.hero}>
           <Suspense fallback={<ApodLoading />}>
             <ApodPanel selectedDate={apodDate} today={today} />
@@ -42,19 +44,24 @@ export default async function Overview({ searchParams }: {
           </Suspense>
         </div>
         <OverviewTiles now={now.getTime()} />
-        {transitionPanels.length > 0 && (
-          <section aria-labelledby="panels-heading">
-            <h2 className={styles.sectionHeading} id="panels-heading">Panels</h2>
-            <div className={styles.panels}>
-              {transitionPanels.map(({ id, fallback, panel }) => (
-                <Suspense key={id} fallback={fallback}>{panel}</Suspense>
-              ))}
-            </div>
-          </section>
-        )}
-        {/* Cross-console timeline mounts here once consoles supply events. */}
+        <Suspense fallback={<OverviewTimelineLoading />}>
+          <OverviewTimelinePanel now={now} />
+        </Suspense>
       </main>
-      <OverviewFooter panels={["apod", "overview-now", "overview-tile-orbit", "overview-tile-earth", ...transitionPanels.map(({ id }) => id)]} />
+      <OverviewFooter
+        panels={[
+          "apod",
+          "overview-alerts",
+          "overview-now",
+          "overview-timeline",
+          "overview-tile-orbit",
+          "overview-tile-earth",
+          "overview-tile-launches-crew",
+          "overview-tile-deep-space",
+          "overview-tile-near-earth",
+          "overview-tile-sky",
+        ]}
+      />
     </div>
   );
 }

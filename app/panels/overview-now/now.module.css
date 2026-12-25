@@ -1,29 +1,34 @@
 .rows {
   align-self: start;
   display: grid;
-  gap: 16px;
+  gap: 0;
   margin: 0;
-  padding: 0 var(--panel-padding) var(--panel-padding);
+  padding: 0 var(--panel-padding) 16px;
   list-style: none;
 }
 
-.rows li {
+.rows > li {
   min-width: 0;
   border-top: 1px solid var(--divider);
 }
 
-.row {
+.row,
+.crewRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px 16px;
+  gap: 2px 12px;
   align-items: center;
   min-height: 44px;
-  padding-block: 12px;
+  padding-block: 8px;
   color: var(--text-primary);
   text-decoration: none;
 }
 
-.row:hover .coordinates {
+.crewRow {
+  padding-bottom: 4px;
+}
+
+:is(.row, .crewRow):hover .coordinates {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -32,7 +37,9 @@
 .live,
 .stale,
 .message,
-.unavailable {
+.unavailable,
+.issUnavailable,
+.subtext {
   color: var(--text-muted);
   font-size: 12px;
 }
@@ -50,7 +57,7 @@
   grid-column: 2;
   grid-row: 1;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .live::before {
@@ -63,21 +70,54 @@
 
 .coordinates {
   grid-column: 1 / -1;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 500;
+  line-height: 1.3;
   font-variant-numeric: tabular-nums;
 }
 
+.subtext {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+
 .unavailable {
-  display: flex;
-  align-items: center;
+  display: grid;
+  gap: 2px;
+  align-content: center;
   min-height: 44px;
+  padding-block: 8px;
   text-decoration: none;
 }
 
-.unavailable:hover {
+.unavailable:hover,
+.issUnavailable:hover,
+.issRow:hover .issCoordinates {
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+.issDetail {
+  padding-bottom: 4px;
+}
+
+.issRow,
+.issUnavailable {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  text-decoration: none;
+}
+
+.issCoordinates {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 :global(.panel) > .message {
@@ -86,8 +126,11 @@
 }
 
 @media (768px <= width < 1200px) {
-  .rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .rows li:only-child { grid-column: 1 / -1; }
+  .rows {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 16px;
+  }
+  .rows > li:only-child { grid-column: 1 / -1; }
   .row { grid-template-columns: minmax(0, 1fr) auto; }
   .coordinates { grid-column: 1 / -1; }
   :is(.live, .stale) { grid-column: 2; }

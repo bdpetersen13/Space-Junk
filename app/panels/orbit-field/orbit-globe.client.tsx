@@ -21,6 +21,8 @@ export type OrbitGlobeProps = {
   highlighted?: SetId;
   reduced: boolean;
   monitorActive: boolean;
+  paused?: boolean;
+  spin?: boolean;
   onSelect: (id: number) => void;
   onUnavailable: () => void;
   onOverBudget: () => void;
@@ -30,7 +32,8 @@ const earthRadius = 6_371;
 const sizes = { station: 6, payload: 2.5, "rocket-body": 3, debris: 1.75, unknown: 1.75 };
 
 export default function OrbitGlobe({
-  objects, paths, selected, view, cloud, highlighted, reduced, monitorActive, onSelect, onUnavailable, onOverBudget,
+  objects, paths, selected, view, cloud, highlighted, reduced, monitorActive, paused = false, spin = false,
+  onSelect, onUnavailable, onOverBudget,
 }: OrbitGlobeProps) {
   const container = useRef<HTMLDivElement>(null);
   const scene = useRef<GlobeInstance | null>(null);
@@ -107,7 +110,6 @@ export default function OrbitGlobe({
 
     (globe.globeMaterial() as Material & { color?: Color }).color?.setScalar(0.55);
     const controls = globe.controls();
-    controls.autoRotate = false;
     controls.maxDistance = 1_600;
     const camera = globe.camera() as PerspectiveCamera;
     camera.far = 4_000;
@@ -125,15 +127,7 @@ export default function OrbitGlobe({
     size.observe(host);
     resize();
 
-    function visibility() {
-      if (document.hidden) globe.pauseAnimation();
-      else globe.resumeAnimation();
-    }
-    document.addEventListener("visibilitychange", visibility);
-    visibility();
-
     return () => {
-      document.removeEventListener("visibilitychange", visibility);
       size.disconnect();
       canvas.removeEventListener("webglcontextlost", unavailable);
       globe._destructor();
@@ -142,6 +136,23 @@ export default function OrbitGlobe({
       scene.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    function visibility() {
+      if (document.hidden || paused) scene.current?.pauseAnimation();
+      else scene.current?.resumeAnimation();
+    }
+    document.addEventListener("visibilitychange", visibility);
+    visibility();
+    return () => document.removeEventListener("visibilitychange", visibility);
+  }, [paused]);
+
+  useEffect(() => {
+    const controls = scene.current?.controls();
+    if (!controls) return;
+    controls.autoRotate = spin;
+    controls.autoRotateSpeed = 0.5;
+  }, [spin]);
 
   useEffect(() => {
     scene.current?.pointOfView({ altitude: view === "geo" ? 9 : 2.2 }, reduced ? 0 : 1_000);
