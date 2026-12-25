@@ -1,0 +1,117 @@
+.body {
+  display: grid;
+  align-content: space-between;
+  gap: 16px;
+  padding: 0 var(--panel-padding) var(--panel-padding);
+}
+
+.skeleton {
+  height: 180px;
+  border-radius: var(--radius-control);
+  background: var(--surface-raised);
+}
+
+.sections {
+  display: grid;
+  gap: 16px;
+}
+
+.stationsBlock,
+.namesBlock {
+  display: grid;
+  gap: 12px;
+}
+
+.headlineBlock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.headline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+  font-size: 20px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.attributionNote,
+.note {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.stationList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stationRow {
+  display: grid;
+  gap: 4px;
+  padding-block: 10px;
+  border-top: 1px solid var(--divider);
+}
+
+.stationName {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.stationStats {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.namesSection {
+  padding-top: 12px;
+  border-top: 1px solid var(--divider);
+}
+
+.namesHeading {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.agencyGroups {
+  display: grid;
+  gap: 8px;
+}
+
+.agencyRow {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+
+.agencyLabel {
+  color: var(--accent-soft);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.memberList {
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.inlineError {
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--surface-raised) 55%, transparent);
+}

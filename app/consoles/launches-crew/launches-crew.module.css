@@ -1,0 +1,34 @@
+.launchesCrew :global(.console-grid) > :global([data-panel="launches-next"]) { grid-area: next; }
+.launchesCrew :global(.console-grid) > :global([data-panel="crew-in-space"]) { grid-area: crew; }
+.launchesCrew :global(.console-grid) > :global([data-panel="launches-upcoming"]) { grid-area: upcoming; }
+.launchesCrew :global(.console-grid) > :global([data-panel="launches-recent"]) { grid-area: recent; }
+.launchesCrew :global(.console-grid) > :global([data-panel="crew-events"]) { grid-area: events; }
+
+.launchesCrew :global(.console-grid) {
+  grid-template-areas:
+    "next"
+    "crew"
+    "upcoming"
+    "events"
+    "recent";
+  reading-flow: grid-rows;
+}
+
+@media (min-width: 768px) {
+  .launchesCrew :global(.console-grid) {
+    grid-template-areas:
+      "next next next next next next next next next next next next"
+      "crew crew crew crew crew crew crew crew crew crew crew crew"
+      "upcoming upcoming upcoming upcoming upcoming upcoming recent recent recent recent recent recent"
+      "events events events events events events events events events events events events";
+  }
+}
+
+@media (min-width: 1200px) {
+  .launchesCrew :global(.console-grid) {
+    grid-template-areas:
+      "next next next next next next next next crew crew crew crew"
+      "upcoming upcoming upcoming upcoming upcoming upcoming recent recent recent recent recent recent"
+      "events events events events events events events events events events events events";
+  }
+}

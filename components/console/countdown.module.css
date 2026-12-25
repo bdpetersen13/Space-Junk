@@ -1,0 +1,43 @@
+.countdown {
+  display: grid;
+  gap: 4px;
+}
+
+.primary {
+  color: var(--text-primary);
+  font-size: clamp(20px, 2.2vw, 26px);
+  font-weight: 500;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.schedule {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.local {
+  color: var(--text-muted);
+}
+
+.confirmNote {
+  color: var(--warning);
+  font-size: 12px;
+}
+
+.compact {
+  display: inline-flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+
+.compactTimer {
+  font-variant-numeric: tabular-nums;
+}
+
+.netAbbr {
+  text-decoration: underline dotted var(--border);
+  text-underline-offset: 3px;
+  cursor: help;
+}
