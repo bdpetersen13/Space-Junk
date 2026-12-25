@@ -28,7 +28,7 @@ test("the Overview shares the console’s CelesTrak queries and adds no extra fe
   async function read(path: string) {
     const upstream = await startMockUpstream();
     try {
-      await withNextApp(upstream.origin, "fixture-secret", async (origin) => {
+      await withNextApp(upstream.origin, async (origin) => {
         await (await request.get(origin + path)).body();
       });
       return upstream.requests("/celestrak/").map(({ url }) =>
@@ -105,7 +105,7 @@ test("distinguishes a missing Tiangong record from a station-feed error", async 
   const upstream = await startMockUpstream();
   upstream.reply("/celestrak/", { status: 403, body: "Paused" });
   try {
-    await withNextApp(upstream.origin, "fixture-secret", async (origin) => {
+    await withNextApp(upstream.origin, async (origin) => {
       const response = await request.get(`${origin}/panels/orbit-tiangong`);
       expect(await response.text()).toContain("CelesTrak GP returned HTTP 403");
     });

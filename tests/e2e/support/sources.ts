@@ -2,7 +2,18 @@ import { gpHeader } from "../../fixtures/celestrak/gp";
 import { satcatFixture } from "../../fixtures/celestrak/satcat";
 import { socratesFixture } from "../../fixtures/celestrak/socrates";
 import { readFileSync } from "node:fs";
+import {
+  emptyDsnFeedXml,
+  makeHorizonsResponse,
+  sitesOnlyDsnConfigXml,
+} from "../../fixtures/deep-space/example";
 import { gibsCapabilities } from "../../fixtures/earth/gibs";
+import {
+  cadApophisFixture,
+  cadEmptyFixture,
+  sbdb2026YpFixture,
+  sbdbApophisFixture,
+} from "../../fixtures/jpl/example";
 import { swpcProduct } from "../../fixtures/swpc/products";
 
 export type Response = {
@@ -45,6 +56,32 @@ export function celestrakReply(url: URL): Response {
   return json({}, 404);
 }
 
+export function jplSsdReply(url: URL): Response {
+  if (url.pathname.endsWith("/sentry.api")) {
+    return json({ signature: { version: "2.0", source: "NASA/JPL Sentry Data API" }, count: 0 });
+  }
+  if (url.pathname.endsWith("/scout.api")) {
+    return json({ signature: { version: "1.2", source: "NASA/JPL Scout Data API" }, count: 0 });
+  }
+  if (url.pathname.endsWith("/fireball.api")) {
+    return json({ signature: { version: "1.2", source: "NASA/JPL Fireball Data API" }, count: 0 });
+  }
+  if (url.pathname.endsWith("/sbdb.api")) {
+    const sstr = url.searchParams.get("sstr");
+    if (sstr === "99942") return json(sbdbApophisFixture);
+    if (sstr === "2026 YP") return json(sbdb2026YpFixture);
+    return json({
+      signature: { version: "1.3", source: "NASA/JPL Small-Body Database (SBDB) API" },
+      code: "200",
+      message: "specified object was not found",
+    });
+  }
+  if (url.searchParams.get("des") === "99942") {
+    return json(cadApophisFixture);
+  }
+  return json(cadEmptyFixture);
+}
+
 const mapTile = {
   body: readFileSync("public/assets/earth-texture.webp"),
   headers: { "Content-Type": "image/webp", "Access-Control-Allow-Origin": "*" },
@@ -64,8 +101,7 @@ export const sources: readonly Source[] = [
   { env: "EONET_API_URL", prefix: "/eonet/", suffix: "/events/geojson",
     defaultReply: json({ type: "FeatureCollection", features: [] }) },
   { env: "ISS_API_URL", prefix: "/iss/", defaultReply: json({}) },
-  { env: "NEOWS_API_URL", prefix: "/neo/", suffix: "/feed",
-    defaultReply: json({ element_count: 0, near_earth_objects: {} }) },
+  { env: "JPL_SSD_BASE_URL", prefix: "/jpl/", defaultReply: jplSsdReply },
   { env: "CELESTRAK_BASE_URL", prefix: "/celestrak/", defaultReply: celestrakReply },
   { env: "USGS_FEED_BASE_URL", prefix: "/usgs/", defaultReply: () => json({
     type: "FeatureCollection", metadata: { generated: Date.now(), count: 0, status: 200 }, features: [],
@@ -86,4 +122,13 @@ export const sources: readonly Source[] = [
   { env: "DONKI_BASE_URL", prefix: "/donki/", defaultReply: json([]) },
   { env: "SDO_IMAGE_BASE_URL", prefix: "/sdo/", defaultReply: imageReply },
   { env: "SOHO_IMAGE_BASE_URL", prefix: "/soho/", defaultReply: imageReply },
+  { env: "LL2_BASE_URL", prefix: "/ll2/", defaultReply: json({ count: 0, next: null, previous: null, results: [] }) },
+  { env: "DSN_FEED_URL", prefix: "/dsn-feed/", defaultReply: { body: emptyDsnFeedXml, headers: { "Content-Type": "application/xml" } } },
+  { env: "DSN_CONFIG_URL", prefix: "/dsn-config/", defaultReply: { body: sitesOnlyDsnConfigXml, headers: { "Content-Type": "application/xml" } } },
+  { env: "HORIZONS_API_URL", prefix: "/horizons/", defaultReply: (url) => json(makeHorizonsResponse(url.searchParams.get("COMMAND") ?? "-31")) },
+  { env: "EXOPLANET_TAP_URL", prefix: "/exoplanets/", defaultReply: (url) => {
+    const query = (url.searchParams.get("query") ?? "").toLowerCase();
+    return json(query.includes("group by") ? [] : [{ n: 0 }]);
+  } },
+  { env: "MARS_RAW_FEED_URL", prefix: "/mars-raw/", defaultReply: json({ images: [], per_page: 6, total_results: 0, page: 0 }) },
 ];

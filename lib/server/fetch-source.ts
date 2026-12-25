@@ -1,6 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import type { PanelError } from "@/lib/panel-result";
+import { extractVotableError } from "@/lib/sources/exoplanets/tap";
 import { canRetry, enforceMinRevalidate, fitsCacheEntry, jsonByteLength, parseRetryAfter, retryAllowedAt } from "@/lib/sources/http";
 import { providerPolicies, type Provider } from "./politeness";
 
@@ -121,6 +122,9 @@ export async function requestSource(
     }
 
     const retrievedAt = Date.now();
+    if (provider === "ll2") {
+      console.info(`[LL2] source="${source}" path="${url.pathname}${url.search}" status=${response.status}`);
+    }
     if (isCelesTrak && (response.status === 500 || response.status === 503)) {
       const until = Math.max(retrievedAt + 15 * 60_000, parseRetryAfter(response.headers.get("retry-after"), retrievedAt) ?? 0);
       const previous = celestrakCooldown.get(url.origin);
@@ -149,6 +153,11 @@ export async function requestSource(
       return typeof message === "string" && message.trim()
         ? { ...httpError, detail: `${httpError.detail} ${message.trim().slice(0, 300)}` }
         : httpError;
+    }
+    if (httpError && response.status === 400 && provider === "exoplanets") {
+      const errorText = await response.text().catch(() => "");
+      const votableError = extractVotableError(errorText);
+      return votableError ? { ...votableError, retrievedAt } : httpError;
     }
     if (httpError && (!rateLimitCode || mode === "text")) {
       await response.body?.cancel().catch(() => undefined);

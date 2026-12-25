@@ -3,9 +3,16 @@ import { parseSwpcTime } from "./time";
 
 export const scaleKeys = ["R", "S", "G"] as const;
 export type ScaleKey = typeof scaleKeys[number];
-type ScaleDay = { at: number; levels: Record<ScaleKey, ScaleLevel | null>; probabilities: {
-  radioMinor: number | null; radioMajor: number | null; radiation: number | null;
-} };
+export type ScaleDay = {
+  at: number;
+  levels: Record<ScaleKey, ScaleLevel | null>;
+  texts?: Record<ScaleKey, string | null>;
+  probabilities: {
+    radioMinor: number | null;
+    radioMajor: number | null;
+    radiation: number | null;
+  };
+};
 
 function object(value: unknown) {
   return typeof value === "object" && value !== null && !Array.isArray(value)
@@ -25,8 +32,12 @@ function parseDay(raw: unknown, forecast: boolean): ScaleDay | null {
   const at = parseSwpcTime(`${day.DateStamp}T${day.TimeStamp}`);
   if (at === null) return null;
   const levels: ScaleDay["levels"] = { R: null, S: null, G: null };
+  const texts: Record<ScaleKey, string | null> = { R: null, S: null, G: null };
   for (const key of scaleKeys) {
-    const level = object(day[key])?.Scale;
+    const entry = object(day[key]);
+    const level = entry?.Scale;
+    const rawText = entry?.Text;
+    texts[key] = typeof rawText === "string" && rawText.trim() ? rawText.trim() : null;
     if (level === null && forecast) continue;
     if (typeof level !== "string" || !/^[0-5]$/.test(level)) return null;
     levels[key] = Number(level) as ScaleLevel;
@@ -35,7 +46,7 @@ function parseDay(raw: unknown, forecast: boolean): ScaleDay | null {
   const radioMajor = probability(object(day.R)?.MajorProb);
   const radiation = probability(object(day.S)?.Prob);
   if (radioMinor === undefined || radioMajor === undefined || radiation === undefined) return null;
-  return { at, levels, probabilities: { radioMinor, radioMajor, radiation } };
+  return { at, levels, texts, probabilities: { radioMinor, radioMajor, radiation } };
 }
 
 export function parseScales(raw: unknown) {

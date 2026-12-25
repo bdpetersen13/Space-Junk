@@ -17,7 +17,7 @@ test("renders the APOD hero in the Overview and caches repeat visits", async ({ 
   await expect(panel.getByText("M101 is a spiral galaxy in Ursa Major.")).toBeVisible();
   await expect(panel.getByRole("link", { name: "Open on NASA" })).toHaveAttribute("href", imageArticle.permalink);
   await expect(page.locator('[data-state="placeholder"]')).toHaveCount(0);
-  await expect(page.locator('[data-panel="neows"][data-state="empty"]')).toBeVisible();
+  await expect(page.locator('[data-panel="neows"]')).toHaveCount(0);
   await expect(page.locator('[data-panel="donki"]')).toHaveCount(0);
   await expect(page.locator('[data-panel="eonet"]')).toHaveCount(0);
   await expect(page.locator('[data-panel="iss"]')).toHaveCount(0);

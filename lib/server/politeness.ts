@@ -16,6 +16,7 @@ export const providerPolicies = {
   donki: { minRevalidate: 300, defaultTimeoutMs: 8_000, stopOnError: false },
   dsn: { minRevalidate: 30, defaultTimeoutMs: 8_000, stopOnError: false },
   horizons: { minRevalidate: 86_400, defaultTimeoutMs: 20_000, stopOnError: false },
+  exoplanets: { minRevalidate: 86_400, defaultTimeoutMs: 8_000, stopOnError: false },
   usgs: { minRevalidate: 300, defaultTimeoutMs: 8_000, stopOnError: false },
   gdacs: { minRevalidate: 900, defaultTimeoutMs: 8_000, stopOnError: false },
   nhc: { minRevalidate: 900, defaultTimeoutMs: 8_000, stopOnError: false },

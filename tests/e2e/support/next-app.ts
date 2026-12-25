@@ -1,6 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
+import { rmSync } from "node:fs";
 import { sources } from "./sources";
 
 function readyUrl(child: ChildProcess) {
@@ -29,10 +30,17 @@ function readyUrl(child: ChildProcess) {
 
 export async function withNextApp(
   origin: string,
-  nasaKey: string,
   runTest: (url: string) => Promise<void>,
-  { retrievalClockOffsetMs }: { retrievalClockOffsetMs?: number } = {},
+  {
+    retrievalClockOffsetMs,
+    emptyEnv = false,
+  }: { retrievalClockOffsetMs?: number; emptyEnv?: boolean } = {},
 ) {
+  // Clear any build-time ISR seed for static Route Handlers so each isolated
+  // mock-upstream instance populates its own in-memory ISR entry.
+  rmSync(".next/server/app/api/sun/ovation.body", { force: true });
+  rmSync(".next/server/app/api/sun/ovation.meta", { force: true });
+
   const overrides = Object.fromEntries(sources.map(({ env, prefix, suffix = "" }) => (
     [env, `${origin}${prefix}${randomUUID()}${suffix}`]
   )));
@@ -43,11 +51,14 @@ export async function withNextApp(
       `const clock = Date.now; Date.now = () => clock() + ${Number(retrievalClockOffsetMs)};`,
     )}`,
   ];
+  const baseEnv: NodeJS.ProcessEnv = emptyEnv
+    ? { PATH: process.env.PATH ?? "", NODE_ENV: "production" }
+    : process.env;
   const child = spawn(process.execPath, [
     ...clockArgs,
     require.resolve("next/dist/bin/next"), "start", "--hostname", "127.0.0.1", "--port", "0",
   ], {
-    env: { ...process.env, ...overrides, NASA_API_KEY: nasaKey, UPSTREAM_ALLOWLIST: origin },
+    env: { ...baseEnv, ...overrides, UPSTREAM_ALLOWLIST: origin },
   });
   try {
     await runTest(await readyUrl(child));

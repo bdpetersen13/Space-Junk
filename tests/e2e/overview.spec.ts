@@ -20,15 +20,20 @@ test("shares one ISS position across the Overview and tracker and hides unshippe
   await expect(page.locator(iss)).toHaveCount(0);
   expect(app.upstream.requests("/iss/")).toHaveLength(1);
   const summaries = page.getByRole("region", { name: "Console summaries" });
-  await expect(summaries.locator('[data-panel^="overview-tile-"]:visible')).toHaveCount(3);
+  await expect(summaries.locator('[data-panel^="overview-tile-"]:visible')).toHaveCount(7);
   await expect(summaries.locator('[data-panel="overview-tile-sun"]:visible')).toBeVisible();
   await expect(summaries.locator('[data-panel="overview-tile-orbit"]:visible')).toBeVisible();
   await expect(summaries.locator('[data-panel="overview-tile-earth"]:visible')).toBeVisible();
+  await expect(summaries.locator('[data-panel="overview-tile-launches-crew"]:visible')).toBeVisible();
+  await expect(summaries.locator('[data-panel="overview-tile-deep-space"]:visible')).toBeVisible();
+  await expect(summaries.locator('[data-panel="overview-tile-near-earth"]:visible')).toBeVisible();
+  await expect(summaries.locator('[data-panel="overview-tile-sky"]:visible')).toBeVisible();
+  await expect(summaries.locator('[data-panel="overview-spotlight-teaser"]:visible')).toBeVisible();
   const nav = page.getByRole("navigation", { name: "Consoles" });
   await expect(nav.getByRole("link", { name: "Sun", exact: true })).toHaveAttribute("href", /\/consoles\/sun/);
 
   const footer = page.getByRole("contentinfo");
-  for (const source of ["CelesTrak", "NASA APOD", "NASA NeoWs", "NOAA SWPC", "NASA EONET", "WhereTheISS.at", "USGS", "GDACS", "NOAA Global Monitoring Laboratory", "NASA Blue Marble"]) {
+  for (const source of ["CelesTrak", "NASA APOD", "NASA/JPL CNEOS", "IMO Meteor Shower Calendar", "NOAA SWPC", "NASA EONET", "WhereTheISS.at", "USGS", "GDACS", "NOAA Global Monitoring Laboratory", "Launch Library 2", "NASA DSN Now", "JPL Horizons", "Roman Space Telescope", "NASA Blue Marble"]) {
     await expect(footer.getByRole("link", { name: source, exact: true })).toHaveAttribute("href", /^https:\/\//);
   }
   await footer.getByRole("link", { name: "How this works" }).click();

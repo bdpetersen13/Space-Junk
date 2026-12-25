@@ -16,7 +16,7 @@ test("Overview adds no Sun source requests compared with the Sun console on a co
   async function read(path: string) {
     const upstream = await startMockUpstream();
     try {
-      await withNextApp(upstream.origin, "fixture-secret", async (origin) => {
+      await withNextApp(upstream.origin, async (origin) => {
         const response = await request.get(origin + path);
         expect(response.ok()).toBe(true);
         await response.body();
@@ -29,8 +29,8 @@ test("Overview adds no Sun source requests compared with the Sun console on a co
 
   const home = await read("/");
   const consoleRequests = await read("/consoles/sun");
-  expect(home).toHaveLength(3);
-  expect(new Set(home).size).toBe(3);
+  expect(home).toHaveLength(5);
+  expect(new Set(home).size).toBe(5);
   for (const product of home) expect(consoleRequests).toContain(product);
 });
 

@@ -5,8 +5,7 @@ import type { Reply } from "./sources";
 
 type Upstream = Awaited<ReturnType<typeof startMockUpstream>>;
 
-export const test = base.extend<{ app: { url: string; upstream: Upstream }; nasaKey: string }>({
-  nasaKey: ["fixture-secret", { option: true }],
+export const test = base.extend<{ app: { url: string; upstream: Upstream } }>({
   page: async ({ page }, runTest) => {
     await page.route("**/*", (route) => {
       const { hostname } = new URL(route.request().url());
@@ -14,10 +13,10 @@ export const test = base.extend<{ app: { url: string; upstream: Upstream }; nasa
     });
     await runTest(page);
   },
-  app: async ({ nasaKey }, runTest) => {
+  app: async ({}, runTest) => {
     const upstream = await startMockUpstream();
     try {
-      await withNextApp(upstream.origin, nasaKey, (url) => runTest({ url, upstream }));
+      await withNextApp(upstream.origin, (url) => runTest({ url, upstream }));
     } finally {
       await upstream.close();
     }

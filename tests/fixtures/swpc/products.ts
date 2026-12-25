@@ -73,7 +73,7 @@ export function swpcProduct(path: string, now = Date.now()): unknown {
       };
     case "products/alerts.json":
       return [{
-        product_id: "WATA20", issue_datetime: time(now - hour).slice(0, -1).replace("T", " "),
+        product_id: "WATA20", issue_datetime: time(now - 2 * day).slice(0, -1).replace("T", " "),
         message: "Space Weather Message Code: WATA20\nSerial Number: 1\n\nWATCH: Geomagnetic Storm Category G1 Predicted",
       }];
     case "json/solar-cycle/observed-solar-cycle-indices.json":

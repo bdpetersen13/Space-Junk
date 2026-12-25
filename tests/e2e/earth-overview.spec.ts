@@ -6,14 +6,14 @@ import { withNextApp } from "./support/next-app";
 import { json } from "./support/sources";
 
 const tileSelector = '[data-panel="overview-tile-earth"]:not([data-state="loading"]):visible';
-const homeFeeds = ["/eonet/", "/usgs/", "/gdacs/", "/gml/"] as const;
-const earthOnlyFeeds = ["/gibs/", "/nhc/", "/gistemp/", "/nsidc/", "/epic/", "/epic-image/"] as const;
+const homeFeeds = ["/eonet/", "/usgs/", "/gdacs/", "/gml/", "/nhc/"] as const;
+const earthOnlyFeeds = ["/gibs/", "/gistemp/", "/nsidc/", "/epic/", "/epic-image/"] as const;
 
 test("shares EONET and reuses only Earth console queries on a cold Overview", async ({ request }) => {
   async function read(path: string) {
     const upstream = await startMockUpstream();
     try {
-      await withNextApp(upstream.origin, "fixture-secret", async (origin) => {
+      await withNextApp(upstream.origin, async (origin) => {
         const response = await request.get(origin + path);
         expect(response.ok()).toBe(true);
         await response.body();
@@ -30,8 +30,8 @@ test("shares EONET and reuses only Earth console queries on a cold Overview", as
 
   const home = await read("/");
   const earth = await read("/consoles/earth");
-  expect(home).toHaveLength(4);
-  expect(new Set(home).size).toBe(4);
+  expect(home).toHaveLength(6);
+  expect(new Set(home).size).toBe(6);
   for (const query of home) expect(earth.filter((request) => request === query)).toHaveLength(1);
 });
 
@@ -63,7 +63,7 @@ test("keeps a valid empty Earth tile distinct from an EONET failure", async ({ a
   const upstream = await startMockUpstream();
   upstream.reply("/eonet/", json({}, 503));
   try {
-    await withNextApp(upstream.origin, "fixture-secret", async (origin) => {
+    await withNextApp(upstream.origin, async (origin) => {
       const content = await (await request.get(origin)).text();
       expect(content).toMatch(/data-panel="overview-tile-earth" data-state="error" data-error-kind="http"/);
       expect(content).toContain("NASA EONET returned HTTP 503");
@@ -77,7 +77,7 @@ test("keeps a cached Earth count visible with stale styling", async ({ page }) =
   const upstream = await startMockUpstream();
   upstream.reply("/eonet/", json(naturalEvents));
   try {
-    await withNextApp(upstream.origin, "fixture-secret", async (origin) => {
+    await withNextApp(upstream.origin, async (origin) => {
       await page.goto(origin);
       const tile = page.locator(tileSelector);
       await expect(tile).toHaveAttribute("data-state", "ready");

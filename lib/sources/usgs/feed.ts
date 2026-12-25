@@ -7,6 +7,7 @@ export type PagerAlert = "green" | "yellow" | "orange" | "red";
 
 export type Quake = {
   id: string;
+  title?: string | null;
   longitude: number;
   latitude: number;
   depthKm: number;
@@ -58,8 +59,11 @@ function quakeFields(feature: Record<string, unknown>, properties: Record<string
       !numeric(longitude) || Math.abs(longitude) > 180 || !numeric(latitude) || Math.abs(latitude) > 90 ||
       !numeric(depthKm)) return null;
 
+  const title = nonempty(properties.title);
   return {
-    id, longitude, latitude, depthKm, magnitude: mag, magnitudeType: nonempty(properties.magType),
+    ...(title ? { title } : {}),
+    id, longitude, latitude, depthKm, magnitude: mag,
+    magnitudeType: nonempty(properties.magType),
     place, time, href, alert: pagerAlert(properties.alert), tsunami: tsunami === 1,
     felt: numeric(felt) && Number.isInteger(felt) && felt >= 0 ? felt : null,
   };
