@@ -1,0 +1,37 @@
+.sky :global(.console-grid) > :global([data-panel="sky-location"]) { grid-area: location; }
+.sky :global(.console-grid) > :global([data-panel="sky-tonight"]) { grid-area: tonight; }
+.sky :global(.console-grid) > :global([data-panel="sky-passes"]) { grid-area: passes; }
+.sky :global(.console-grid) > :global([data-panel="sky-overhead"]) { grid-area: overhead; }
+.sky :global(.console-grid) > :global([data-panel="sky-aurora"]) { grid-area: aurora; }
+.sky :global(.console-grid) > :global([data-panel="sky-calendar"]) { grid-area: calendar; }
+
+.sky :global(.console-grid) {
+  grid-template-areas:
+    "location"
+    "tonight"
+    "passes"
+    "aurora"
+    "calendar"
+    "overhead";
+  reading-flow: grid-rows;
+}
+
+@media (min-width: 768px) {
+  .sky :global(.console-grid) {
+    grid-template-areas:
+      "location location location location location location location location location location location location"
+      "tonight tonight tonight tonight tonight tonight tonight tonight tonight tonight tonight tonight"
+      "passes passes passes passes passes passes passes passes passes passes passes passes"
+      "aurora aurora aurora aurora aurora aurora calendar calendar calendar calendar calendar calendar"
+      "overhead overhead overhead overhead overhead overhead overhead overhead overhead overhead overhead overhead";
+  }
+}
+
+@media (min-width: 1200px) {
+  .sky :global(.console-grid) {
+    grid-template-areas:
+      "location location location location location location location location location location location location"
+      "tonight tonight tonight tonight passes passes passes passes passes passes passes passes"
+      "overhead overhead overhead overhead overhead overhead aurora aurora aurora calendar calendar calendar";
+  }
+}

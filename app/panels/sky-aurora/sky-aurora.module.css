@@ -1,0 +1,69 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 var(--panel-padding) 16px;
+}
+
+.facts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.facts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--divider);
+  font-size: 13px;
+}
+
+.facts dt {
+  color: var(--text-muted);
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.guidance {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.promptNote {
+  margin: 0;
+  color: var(--accent-soft);
+  font-size: 12px;
+}
+
+.quiet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px var(--panel-padding) 18px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.quietIcon {
+  width: 68px;
+  height: auto;
+}
+
+.loading {
+  margin: 0;
+  padding: 12px var(--panel-padding) 16px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
