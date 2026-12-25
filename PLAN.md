@@ -32,7 +32,7 @@ tests/fixtures/
 - Keep NASA credentials in the server environment. Pass only normalized, display-ready data to MapLibre client components. The maps use public NASA GIBS imagery tiles without another credential; structured API data remains server-fetched. [GIBS access docs](https://nasa-gibs.github.io/gibs-api-docs/access-basics/)
 - Set explicit Next fetch cache lifetimes with `next: { revalidate, tags }`; current Next docs say fetches are not cached by default. [Next.js fetch docs](https://nextjs.org/docs/app/api-reference/functions/fetch)
 - Use the chosen balanced lifetimes: APOD 1 hour, NeoWs 15 minutes, DONKI 5 minutes, EONET 5 minutes, ISS 30 seconds. Refresh Server Component data every 30 seconds while the browser tab is visible; pause refresh in hidden tabs. A panel’s cache lifetime still controls upstream calls.
-- Keep the shared APOD/NeoWs/DONKI cache boundary and treat 1,000 calls/hour as a conservative app budget without a separate global counter or storage service. NASA’s documented key quota is shared across `api.nasa.gov`; current APOD and DONKI endpoints do not document that they use that quota. Use the key only where required, currently NeoWs.
+- Keep server-side caching boundaries across upstream feeds via `lib/server/fetch-source.ts` and `lib/server/politeness.ts` without a separate global counter or storage service. All upstream sources are public and keyless.
 - A manual retry invalidates that source’s cache tag before refreshing. Cached last-good content remains visible during Next background revalidation; display an error when a failed request reaches the panel. For ISS, only a successful response with no usable coordinates triggers the signal-loss state.
 
 ## Build order and panel states
