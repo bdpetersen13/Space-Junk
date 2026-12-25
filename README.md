@@ -1,10 +1,16 @@
 <div align="center">
 
-# 🛰️ Space Junk
+<h1>🛰️ Space Junk</h1>
 
-**Mission control for a planet that has no idea how busy it is up there.**
+<p><strong>Mission control for a planet that has no idea how busy it is up there.</strong></p>
 
-![Wall mode showing a globe surrounded by thousands of tracked satellites and debris fragments](docs/screenshots/wall-orbit.webp)
+<p>
+  <a href="https://space-junk-orcin.vercel.app/"><strong>🚀 Open mission control</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://space-junk-orcin.vercel.app/wall">📺 Put it on a TV</a>
+</p>
+
+<a href="https://space-junk-orcin.vercel.app/"><img src="docs/screenshots/wall-orbit.webp" alt="Wall mode showing a globe surrounded by thousands of tracked satellites and debris fragments"></a>
 
 </div>
 
@@ -62,7 +68,7 @@ They all report to the **Overview**, which adds official alerts and a timeline r
 
 ## 📺 Got a spare TV?
 
-Open **`/wall`** and walk away. Space Junk becomes a slow, full-screen tour of all eight scenes, including spinning globes and a drifting layout that's kind to OLED screens.
+Open **[`/wall`](https://space-junk-orcin.vercel.app/wall)** and walk away. Space Junk becomes a slow, full-screen tour of all eight scenes, including spinning globes and a drifting layout that's kind to OLED screens.
 
 | Try this | What happens |
 |---|---|
@@ -96,7 +102,7 @@ A product is mostly the things you argue about. These are the ones that stuck.
 
 ## 🚀 Launch sequence
 
-You'll need [Node.js](https://nodejs.org) 20.9 or newer. That's the whole checklist.
+Just want to look around? [It's already in orbit](https://space-junk-orcin.vercel.app/). To run your own, you'll need [Node.js](https://nodejs.org) 20.9 or newer. That's the whole checklist.
 
 ```bash
 git clone https://github.com/bdpetersen13/Space-Junk.git
