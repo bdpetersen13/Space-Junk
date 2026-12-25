@@ -1,0 +1,190 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 var(--panel-padding) 16px;
+  min-width: 0;
+}
+
+.controlsBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.chipGroup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filterChip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.filterChip[aria-pressed="true"] {
+  border-color: var(--accent-soft);
+  background: rgba(104, 215, 222, 0.14);
+  color: var(--text-primary);
+}
+
+.progress {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nextCountdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--accent-soft);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.staleNotice {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid rgba(227, 189, 134, 0.35);
+  background: rgba(23, 42, 48, 0.55);
+  color: var(--warning);
+  font-size: 12px;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.table thead th {
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--divider);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.table tbody :is(th, td) {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--divider);
+  vertical-align: middle;
+}
+
+.table :is(th, td):first-child {
+  padding-left: 0;
+}
+
+.table :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.rowButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.companions {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.companionList {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.rowButton:hover {
+  color: var(--accent-soft);
+}
+
+.number {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.timeSpan {
+  border-bottom: 1px dotted rgba(162, 181, 186, 0.35);
+  white-space: nowrap;
+  cursor: help;
+}
+
+.sketchRow td {
+  padding: 10px 8px 14px;
+  background: rgba(7, 17, 22, 0.45);
+}
+
+.sketchBox {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.sketchMeta {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.footerMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px var(--panel-padding) 20px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.emptyIcon {
+  width: 72px;
+  height: auto;
+}

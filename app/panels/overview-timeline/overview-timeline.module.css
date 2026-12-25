@@ -1,0 +1,303 @@
+.loadingBody,
+.body {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 0 var(--panel-padding) var(--panel-padding);
+}
+
+.skeleton {
+  height: 112px;
+  border-radius: var(--radius-control);
+  background: var(--surface-raised);
+}
+
+.controlsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: border-color var(--feedback), color var(--feedback), background-color var(--feedback);
+}
+
+.chip:hover {
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+}
+
+.axis {
+  position: relative;
+  height: 28px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.axisLine {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--divider);
+}
+
+.axisTick {
+  position: absolute;
+  top: 0;
+  padding-left: 4px;
+  border-left: 1px solid var(--divider);
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.axisNow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding-left: 5px;
+  border-left: 2px solid var(--accent);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.trackViewport {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.dayGroups {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  min-width: max-content;
+}
+
+.dayGroup {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding-left: 12px;
+  border-left: 1px solid var(--divider);
+}
+
+.dayGroup:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.dayHeading {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dayItems {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entryWrap {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.nowMarker {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding-left: 6px;
+  border-left: 2px solid var(--accent);
+}
+
+.nowLabel {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.itemCard {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  width: 224px;
+  min-height: 96px;
+  padding: 12px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-control);
+  background: var(--surface-raised);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--feedback);
+}
+
+.itemCard:hover {
+  border-color: var(--accent-soft);
+}
+
+.itemCard[data-timeline-tense="past"] {
+  opacity: 0.6;
+}
+
+.itemTop {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-soft);
+  font-size: 12px;
+}
+
+.glyph {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+
+.itemTime {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.itemTitle {
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.itemDetail {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.itemSource {
+  margin-top: auto;
+  padding-top: 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.emptyMessage {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.unavailableNote {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 767px) {
+  .axis {
+    display: none;
+  }
+
+  .trackViewport {
+    overflow-x: visible;
+    padding-bottom: 0;
+  }
+
+  .dayGroups {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .dayGroup {
+    padding-left: 0;
+    padding-top: 12px;
+    border-left: 0;
+    border-top: 1px solid var(--divider);
+  }
+
+  .dayGroup:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .dayItems {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .entryWrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .nowMarker {
+    flex-direction: row;
+    align-items: center;
+    padding-left: 0;
+    padding-top: 4px;
+    border-left: 0;
+    border-top: 2px solid var(--accent);
+  }
+
+  .itemCard {
+    width: 100%;
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip,
+  .itemCard {
+    transition: none;
+  }
+}

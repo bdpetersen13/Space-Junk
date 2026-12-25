@@ -1,0 +1,32 @@
+.orbit :global(.console-grid) > :global([data-panel="orbit-field"]) { grid-area: field; }
+.orbit :global(.console-grid) > :global([data-panel="orbit-census"]) { grid-area: census; }
+.orbit :global(.console-grid) > :global([data-panel="orbit-conjunctions"]) { grid-area: conjunctions; }
+.orbit :global(.console-grid) > :global([data-panel="orbit-reentry"]) { grid-area: reentry; }
+.orbit :global(.console-grid) > :global([data-panel="iss"]) { grid-area: iss; }
+.orbit :global(.console-grid) > :global([data-panel="orbit-tiangong"]) { grid-area: tiangong; }
+.orbit :global(.console-grid) > :global([data-panel="orbit-debris-clouds"]) { grid-area: clouds; }
+
+.orbit :global(.console-grid) {
+  grid-template-areas: "field" "census" "conjunctions" "reentry" "iss" "tiangong" "clouds";
+}
+
+@media (min-width: 768px) {
+  .orbit :global(.console-grid) {
+    grid-template-areas:
+      "field field field field field field field field field field field field"
+      "census census census census census census census census census census census census"
+      "conjunctions conjunctions conjunctions conjunctions conjunctions conjunctions reentry reentry reentry reentry reentry reentry"
+      "iss iss iss iss iss iss tiangong tiangong tiangong tiangong tiangong tiangong"
+      "clouds clouds clouds clouds clouds clouds clouds clouds clouds clouds clouds clouds";
+  }
+}
+
+@media (min-width: 1200px) {
+  .orbit :global(.console-grid) {
+    grid-template-areas:
+      "field field field field field field field field census census census census"
+      "conjunctions conjunctions conjunctions conjunctions conjunctions conjunctions reentry reentry reentry reentry reentry reentry"
+      "iss iss iss iss iss iss tiangong tiangong tiangong tiangong tiangong tiangong"
+      "clouds clouds clouds clouds clouds clouds clouds clouds clouds clouds clouds clouds";
+  }
+}

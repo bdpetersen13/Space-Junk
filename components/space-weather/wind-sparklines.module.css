@@ -1,0 +1,59 @@
+.stack {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.chart { margin: 0; min-width: 0; }
+
+.chart figcaption,
+.axis {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: 48px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.primary { color: var(--accent-soft); }
+.secondary { color: var(--warning); }
+.stack[data-freshness="stale"] :is(.primary, .secondary) { color: var(--text-muted); }
+
+.chart circle { fill: currentColor; }
+
+.chart polyline {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.secondary polyline { stroke-dasharray: 4 3; }
+.southward { fill: color-mix(in srgb, var(--warning) 12%, transparent); }
+.stack[data-freshness="stale"] .southward { fill: color-mix(in srgb, var(--text-muted) 10%, transparent); }
+
+.zero,
+.change {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.change { stroke: var(--text-muted); }
+
+.unavailable {
+  display: grid;
+  align-items: center;
+  min-height: 48px;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--divider);
+}
+
+.legend { color: var(--text-muted); font-size: 12px; }

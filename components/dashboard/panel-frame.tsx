@@ -9,11 +9,12 @@ type PanelFrameProps = {
   label?: string;
   state: "loading" | "ready" | "empty" | "error" | "placeholder";
   view?: PanelView;
+  render?: string;
   expandedHref?: string;
   children: ReactNode;
 };
 
-export function PanelFrame({ id, title, label, state, children, view = "dashboard", expandedHref }: PanelFrameProps) {
+export function PanelFrame({ id, title, label, state, render, children, view = "dashboard", expandedHref }: PanelFrameProps) {
   const Heading = view === "expanded" ? "h1" : "h2";
   return (
     <section
@@ -22,6 +23,7 @@ export function PanelFrame({ id, title, label, state, children, view = "dashboar
       className="panel"
       data-panel={id}
       data-state={state}
+      data-render={render}
       data-view={view}
     >
       <header className="panel-header">

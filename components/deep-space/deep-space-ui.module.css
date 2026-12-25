@@ -1,0 +1,28 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-control);
+  background: var(--surface-fallback);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.firstLight {
+  color: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent-soft) 50%, var(--divider));
+}
+
+.milestone {
+  color: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent-soft) 45%, var(--divider));
+}
+
+.band {
+  color: var(--text-muted);
+}

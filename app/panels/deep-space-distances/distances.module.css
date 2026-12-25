@@ -1,0 +1,185 @@
+.body {
+  display: grid;
+  align-content: space-between;
+  gap: 16px;
+  padding: 0 var(--panel-padding) var(--panel-padding);
+}
+
+.skeleton {
+  height: 220px;
+  border-radius: var(--radius-control);
+  background: var(--surface-raised);
+}
+
+.view {
+  display: grid;
+  gap: 16px;
+}
+
+.rulerBox {
+  padding: 18px 14px 28px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--surface-raised) 45%, transparent);
+}
+
+.rulerTrack {
+  position: relative;
+  height: 24px;
+  margin-inline: 10px 20px;
+}
+
+.rulerTrack::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--border);
+  content: "";
+}
+
+.referenceTick {
+  position: absolute;
+  top: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.tickLine {
+  width: 1px;
+  height: 10px;
+  margin-top: -5px;
+  background: var(--text-muted);
+}
+
+.tickLabel {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.dotButton {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--background-deep);
+  background: var(--accent-soft);
+  transition: transform var(--feedback), background var(--feedback);
+}
+
+.dotActive .dot,
+.dotButton:hover .dot {
+  transform: scale(1.45);
+  background: var(--accent);
+}
+
+.tableWrap {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  min-height: 40px;
+  padding: 8px 6px;
+  border-top: 1px solid var(--divider);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.table thead th {
+  border-top: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.table tbody th {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.numeric {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+/* Let the headings and trend wrap so every column fits a half-width panel. */
+.table thead .numeric,
+.table .trend {
+  white-space: normal;
+}
+
+.craftCell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.kmSubtext {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.activeRow {
+  background: color-mix(in srgb, var(--surface-raised) 75%, transparent);
+}
+
+.unavailableCell {
+  color: var(--text-muted);
+  text-align: right !important;
+}
+
+.footer {
+  display: grid;
+  gap: 8px;
+}
+
+.caption {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .kmSubtext {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    transition: none;
+  }
+}

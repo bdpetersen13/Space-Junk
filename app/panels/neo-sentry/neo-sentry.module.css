@@ -1,0 +1,127 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 var(--panel-padding) 16px;
+  min-width: 0;
+}
+
+.loading {
+  display: grid;
+  gap: 10px;
+  padding: 12px var(--panel-padding) 16px;
+}
+
+.loading > span[aria-hidden="true"] {
+  height: 14px;
+  width: 78%;
+  border-radius: var(--radius-control);
+  background: var(--surface-raised);
+}
+
+.metric {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.glyph {
+  color: var(--accent-soft);
+  flex: 0 0 auto;
+}
+
+.explainer {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.highest {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-control);
+  background: rgba(23, 42, 48, 0.55);
+  border: 1px solid var(--divider);
+  color: var(--text-primary);
+  font-size: 12px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.table thead th {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--divider);
+  color: var(--text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.table tbody :is(th, td) {
+  padding: 6px 6px;
+  border-bottom: 1px solid var(--divider);
+  vertical-align: top;
+}
+
+.table :is(th, td):first-child {
+  padding-left: 0;
+}
+
+.table :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.objectButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.objectButton:hover {
+  color: var(--accent-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.staleNote {
+  display: block;
+  margin-top: 2px;
+  color: var(--warning);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.number {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.empty {
+  margin: 0;
+  padding: 12px var(--panel-padding) 16px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}

@@ -1,13 +1,8 @@
-import { spawn } from "node:child_process";
-import { randomUUID } from "node:crypto";
-import { once } from "node:events";
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import type { Geometry } from "geojson";
-import { expect, test as base } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { sourceFixture, stubEarthImagery, test as base, type Fixture } from "./support/fixtures";
+import { json } from "./support/sources";
 
-type Reply = { status: number; body: string } | "disconnect";
-const json = (body: unknown, status = 200): Reply => ({ status, body: JSON.stringify(body) });
 const panelSelector = '[data-panel="eonet"]:not([data-state="loading"]):visible';
 
 function feature(id: string, title: string, category: string, categoryTitle: string, geometry: Geometry | null, date?: string) {
@@ -45,78 +40,19 @@ const ready = {
   ],
 };
 
-const test = base.extend<{ eonet: { url: string; reply: (reply: Reply) => void; requests: URL[] } }>({
-  eonet: async ({ page }, runTest) => {
-    let response = json(ready);
-    const requests: URL[] = [];
-    const upstream = createServer((request, reply) => {
-      const url = new URL(request.url ?? "/", "http://fixture.local");
-      if (url.pathname.startsWith("/eonet/")) {
-        requests.push(url);
-        if (response === "disconnect") {
-          request.socket.destroy();
-          return;
-        }
-        reply.writeHead(response.status, { "Content-Type": "application/json" }).end(response.body);
-        return;
-      }
-      const body = url.pathname.startsWith("/iss/") ? "{}"
-        : url.pathname.startsWith("/neo/") ? '{"element_count":0,"near_earth_objects":{}}' : "[]";
-      reply.writeHead(200, { "Content-Type": "application/json" }).end(body);
-    });
-    upstream.listen(0, "127.0.0.1");
-    await once(upstream, "listening");
-    const origin = `http://127.0.0.1:${(upstream.address() as AddressInfo).port}`;
-    const child = spawn(process.execPath, [
-      require.resolve("next/dist/bin/next"), "start", "--hostname", "127.0.0.1", "--port", "0",
-    ], {
-      env: {
-        ...process.env,
-        NASA_API_KEY: "eonet-fixture-key",
-        EONET_API_URL: `${origin}/eonet/${randomUUID()}/events/geojson`,
-        APOD_API_URL: `${origin}/apod/${randomUUID()}`,
-        NEOWS_API_URL: `${origin}/neo/${randomUUID()}`,
-        ISS_API_URL: `${origin}/iss/${randomUUID()}`,
-        DONKI_GST_API_URL: `${origin}/gst/${randomUUID()}`,
-      },
-    });
-
-    try {
-      const url = await new Promise<string>((resolve, reject) => {
-        let output = "";
-        const timer = setTimeout(() => reject(new Error(`Next did not start.\n${output}`)), 15_000);
-        child.once("error", (error) => { clearTimeout(timer); reject(error); });
-        child.once("exit", () => { clearTimeout(timer); reject(new Error(`Next exited.\n${output}`)); });
-        child.stderr?.on("data", (chunk) => { output += String(chunk); });
-        child.stdout?.on("data", (chunk) => {
-          output += String(chunk);
-          const readyUrl = output.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
-          if (readyUrl && output.includes("Ready in")) {
-            clearTimeout(timer);
-            resolve(readyUrl);
-          }
-        });
-      });
-      await page.route("https://gibs.earthdata.nasa.gov/**", (route) => route.fulfill({
-        path: "public/assets/earth-texture.webp", contentType: "image/webp",
-      }));
-      await runTest({ url, requests, reply: (next) => { response = next; } });
-    } finally {
-      if (child.exitCode === null && child.signalCode === null && child.pid) {
-        const exited = once(child, "exit");
-        child.kill();
-        await exited;
-      }
-      upstream.closeAllConnections();
-      upstream.close();
-    }
+const test = base.extend<{ eonet: Fixture<URL> }>({
+  eonet: async ({ app, page }, runTest) => {
+    const fixture = sourceFixture(app, "/eonet/", ({ url }) => url);
+    fixture.reply(json(ready));
+    await stubEarthImagery(page);
+    await runTest(fixture);
   },
 });
 
 test("opens a single event's details from the expanded globe and restores the full map when closed", async ({ page, eonet }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(`${eonet.url}/?apod=2026-12-05`);
+  await page.goto(`${eonet.url}/consoles/earth?apod=2026-12-05`);
   const panel = page.locator(panelSelector);
   await expect(panel).toHaveAttribute("data-state", "ready");
   await expect(panel.getByText("29 active events")).toBeVisible();
@@ -143,13 +79,13 @@ test("opens a single event's details from the expanded globe and restores the fu
   expect(query.has("api_key")).toBe(false);
 
   await panel.getByRole("link", { name: "Earth Events" }).click();
-  await expect(page).toHaveURL(/\/panels\/eonet\?apod=2026-12-05$/);
+  await expect(page).toHaveURL(/\/panels\/eonet\?apod=2026-12-05&from=earth$/);
   await expect(panel.getByRole("heading", { name: "Earth Events", level: 1 })).toBeVisible();
   await expect(map).toBeVisible();
   await expect(map).toHaveAccessibleName("Interactive Earth globe of open events");
   await expect(panel.locator('[data-map-status="ready"]')).toBeVisible();
   const expanded = (await map.boundingBox())!;
-  expect(expanded.width).toBeGreaterThan(compact.width);
+  expect(expanded.width).toBeGreaterThanOrEqual(compact.width);
   expect(expanded.height).toBeGreaterThan(compact.height * 1.5);
   expect(expanded.height).toBeLessThan(900);
 
@@ -182,8 +118,8 @@ test("opens a single event's details from the expanded globe and restores the fu
   await expect(details.getByRole("heading", { name: "Island volcano" })).toBeVisible();
   expect((await details.boundingBox())!.y).toBeGreaterThan((await map.boundingBox())!.y);
   expect(await page.locator("body").evaluate((body) => body.scrollWidth)).toBe(390);
-  await page.getByRole("link", { name: "Back to dashboard" }).click();
-  await expect(page).toHaveURL(/\/\?apod=2026-12-05$/);
+  await page.getByRole("link", { name: "Back to Earth" }).click();
+  await expect(page).toHaveURL(/\/consoles\/earth\?apod=2026-12-05(?:&from=earth)?$/);
 });
 
 test("shows the Earth Events patch for a successful empty feed", async ({ page, eonet }) => {

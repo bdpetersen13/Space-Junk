@@ -1,0 +1,23 @@
+.item {
+  min-width: 0;
+  border-block-end: 1px solid var(--divider);
+}
+
+.item:last-child { border-block-end: 0; }
+
+.toggle {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  padding-block: 5px;
+  cursor: pointer;
+}
+
+.toggle input { accent-color: var(--accent, #7fc8d2); margin: 0; width: 16px; height: 16px; }
+.name, .source { display: block; }
+.name { color: var(--text-primary); font-weight: 650; font-size: 0.83rem; }
+.source, .status { color: var(--text-muted); font-size: 0.74rem; }
+.status { margin-inline-start: 26px; }
+.status:not(:empty) { padding-block-end: 8px; }

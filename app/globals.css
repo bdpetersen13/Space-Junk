@@ -15,6 +15,16 @@
   --warning: #e3bd86;
   --error: #e7a7a1;
   --focus: #9eebf0;
+  --orbit-payload: #91ced3;
+  --orbit-rocket-body: #c9b48a;
+  --orbit-debris: #9aa7ad;
+  --orbit-station: #68d7de;
+  --orbit-unknown: #5f767d;
+  --aurora-low: #1f5e4a;
+  --aurora-high: #8fe3b6;
+  --scale-0: var(--text-muted);
+  --scale-minor: var(--warning);
+  --scale-strong: var(--error);
   --radius-panel: 14px;
   --radius-control: 6px;
   --feedback: 150ms ease-out;
@@ -78,7 +88,8 @@ h1, h2, h3, p { margin: 0; }
   gap: 16px;
 }
 
-.dashboard-brand h1 {
+.dashboard-brand h1,
+.dashboard-brand .dashboard-name {
   font-size: 24px;
   font-weight: 500;
   line-height: 1.2;
@@ -139,14 +150,15 @@ h1, h2, h3, p { margin: 0; }
 
 .local-clock time { color: var(--text-primary); }
 
-.dashboard-grid {
+.console-grid {
   display: grid;
   gap: var(--grid-gap);
   grid-template-columns: minmax(0, 1fr);
 }
 
-.dashboard-grid > [data-panel="neows"] {
-  block-size: var(--hero-height, 340px);
+@media (min-width: 768px) {
+  .console-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  :where(.console-grid) > * { grid-column: 1 / -1; }
 }
 
 .panel {
@@ -200,6 +212,9 @@ h1, h2, h3, p { margin: 0; }
 [data-panel="donki"] { --panel-patch: url("/assets/mission-patches/space-weather.webp"); }
 [data-panel="eonet"] { --panel-patch: url("/assets/mission-patches/earth-events.webp"); }
 [data-panel="iss"] { --panel-patch: url("/assets/mission-patches/iss-tracker.webp"); }
+[data-panel="launches-next"] { --panel-patch: url("/assets/mission-patches/launches-crew.webp"); }
+[data-panel="dsn-now"] { --panel-patch: url("/assets/mission-patches/deep-space.webp"); }
+[data-panel="deep-space-spotlight"] { --panel-patch: url("/assets/mission-patches/observatory-spotlight.webp"); }
 
 [data-panel="apod"]::before {
   top: 8px;
@@ -550,7 +565,8 @@ h1, h2, h3, p { margin: 0; }
   .dashboard-header { grid-template-columns: auto minmax(0, 1fr) auto; }
   .dashboard-descriptor { grid-column: auto; }
   .local-clock { grid-column: 3; grid-row: 1; justify-content: flex-end; }
-  .dashboard-brand h1 { padding-left: 16px; border-left: 1px solid var(--border); }
+  .dashboard-brand h1,
+  .dashboard-brand .dashboard-name { padding-left: 16px; border-left: 1px solid var(--border); }
   [data-panel="apod"] .panel-header p { padding-left: 0; }
   [data-panel="apod"] .panel-header p::before {
     margin-right: 10px;
@@ -568,12 +584,8 @@ h1, h2, h3, p { margin: 0; }
 
 @media (min-width: 768px) {
   .dashboard-header { column-gap: 32px; }
-  .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   [data-panel="apod"] {
     --panel-patch-size: 76px;
-  }
-  .dashboard-grid > :is([data-panel="apod"], [data-panel="neows"], [data-panel="donki"]) {
-    grid-column: 1 / -1;
   }
   :is([data-panel="eonet"], [data-panel="iss"]) {
     --panel-patch-size: 120px;
@@ -595,15 +607,6 @@ h1, h2, h3, p { margin: 0; }
   }
 
   .dashboard-header { margin-bottom: 28px; }
-  .dashboard-grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-template-rows: var(--hero-height) minmax(270px, auto) auto;
-  }
-
-  .dashboard-grid > [data-panel="apod"] { grid-column: 1 / span 8; }
-  .dashboard-grid > [data-panel="neows"] { grid-column: 9 / -1; }
-  .dashboard-grid > :is([data-panel="eonet"], [data-panel="iss"]) { grid-column: span 6; }
-
   .apod-content { grid-template-columns: minmax(0, 68fr) minmax(0, 32fr); }
   .apod-copy { padding-top: 8px; padding-bottom: 8px; }
 }

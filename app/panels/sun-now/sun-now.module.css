@@ -1,0 +1,37 @@
+.loading { align-self: center; padding: var(--panel-padding); color: var(--text-muted); }
+.content { display: grid; align-content: start; gap: 16px; min-width: 0; padding: 0 var(--panel-padding) var(--panel-padding); }
+.scales { display: grid; gap: 8px; }
+.chips, .days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.day { padding: 8px; border: 1px solid var(--divider); border-radius: var(--radius-control); font-size: 12px; }
+.day time { color: var(--text-muted); }
+.current {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 8px 0;
+}
+.reading { display: grid; align-content: center; gap: 6px; }
+.reading :is(h2, h3) { color: var(--accent); font-size: clamp(20px, 2.5vw, 34px); line-height: 1.15; font-weight: 500; }
+.current[data-band="active"] .reading :is(h2, h3) { color: var(--warning); }
+.current[data-band="storm"] .reading :is(h2, h3) { color: var(--error); }
+.current[data-freshness="stale"] .reading :is(h2, h3) { color: var(--text-muted); }
+.metadata { color: var(--text-muted); font-size: 12px; }
+.wind { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--divider); }
+.windReading { display: grid; gap: 4px; }
+.windLabel { display: inline-flex; align-items: center; gap: 8px; }
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px;
+  border-left: 2px solid var(--error);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+@media (max-width: 540px) {
+  .current { grid-template-columns: minmax(0, 1fr); }
+  .reading { text-align: center; justify-items: center; }
+}

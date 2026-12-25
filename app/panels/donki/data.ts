@@ -3,7 +3,6 @@ import type { PanelError, PanelResult } from "@/lib/panel-result";
 import { fetchJson } from "@/lib/server/fetch-json";
 
 export const gstCacheTag = "donki-gst";
-export const gstStaleAfterMs = 6 * 60 * 60 * 1_000;
 
 export type KpObservation = { kp: number; observedAt: number };
 type KpReadings = [KpObservation, ...KpObservation[]];
@@ -36,6 +35,7 @@ export async function getGstReadings(now: Date): Promise<PanelResult<KpReadings>
   url.searchParams.set("endDate", now.toISOString().slice(0, 10));
   const result = await fetchJson(url, {
     source: "NASA DONKI GST",
+    provider: "donki",
     tag: gstCacheTag,
     revalidate: 300,
     expectedStatus: 200,

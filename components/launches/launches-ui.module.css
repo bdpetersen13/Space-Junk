@@ -1,0 +1,125 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-control);
+  background: var(--surface-fallback);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.tone-accent {
+  color: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent-soft) 45%, var(--divider));
+}
+
+.tone-muted {
+  color: var(--text-muted);
+}
+
+.tone-warning {
+  color: var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 45%, var(--divider));
+}
+
+.tone-error {
+  color: var(--error);
+  border-color: color-mix(in srgb, var(--error) 45%, var(--divider));
+}
+
+.liveChip {
+  color: var(--text-primary);
+}
+
+.liveDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.typeChip {
+  color: var(--text-secondary);
+}
+
+.mediaFigure {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  align-content: start;
+}
+
+.photoFrame,
+.fallbackFrame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  min-height: 168px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  background: var(--background-deep);
+}
+
+.mediaCompact .photoFrame,
+.mediaCompact .fallbackFrame {
+  min-height: 132px;
+  max-width: 280px;
+}
+
+.fallbackFrame {
+  display: grid;
+  place-items: center;
+}
+
+.photo {
+  object-fit: cover;
+}
+
+.credit {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.credit a {
+  color: var(--accent-soft);
+}
+
+.rateLimit {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: var(--panel-padding);
+  text-align: center;
+}
+
+.rateLimitBody {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.rateLimitHeading {
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.rateLimitWarning {
+  margin-top: 4px;
+  color: var(--warning);
+  font-weight: 500;
+}
+
+.rateLimitDetail {
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}

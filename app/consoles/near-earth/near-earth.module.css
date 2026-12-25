@@ -1,0 +1,37 @@
+.nearEarth :global(.console-grid) > :global([data-panel="neows"]) { grid-area: approaches; }
+.nearEarth :global(.console-grid) > :global([data-panel="neo-apophis"]) { grid-area: apophis; }
+.nearEarth :global(.console-grid) > :global([data-panel="neo-ruler"]) { grid-area: ruler; }
+.nearEarth :global(.console-grid) > :global([data-panel="neo-sentry"]) { grid-area: sentry; }
+.nearEarth :global(.console-grid) > :global([data-panel="neo-scout"]) { grid-area: scout; }
+.nearEarth :global(.console-grid) > :global([data-panel="neo-fireballs"]) { grid-area: fireballs; }
+
+.nearEarth :global(.console-grid) {
+  grid-template-areas:
+    "approaches"
+    "ruler"
+    "apophis"
+    "sentry"
+    "scout"
+    "fireballs";
+  reading-flow: grid-rows;
+}
+
+@media (min-width: 768px) {
+  .nearEarth :global(.console-grid) {
+    grid-template-areas:
+      "approaches approaches approaches approaches approaches approaches approaches approaches approaches approaches approaches approaches"
+      "apophis apophis apophis apophis apophis apophis apophis apophis apophis apophis apophis apophis"
+      "ruler ruler ruler ruler ruler ruler ruler ruler ruler ruler ruler ruler"
+      "sentry sentry sentry sentry sentry sentry scout scout scout scout scout scout"
+      "fireballs fireballs fireballs fireballs fireballs fireballs fireballs fireballs fireballs fireballs fireballs fireballs";
+  }
+}
+
+@media (min-width: 1200px) {
+  .nearEarth :global(.console-grid) {
+    grid-template-areas:
+      "approaches approaches approaches approaches approaches approaches approaches approaches apophis apophis apophis apophis"
+      "ruler ruler ruler ruler ruler ruler ruler ruler ruler ruler ruler ruler"
+      "sentry sentry sentry sentry scout scout scout scout fireballs fireballs fireballs fireballs";
+  }
+}

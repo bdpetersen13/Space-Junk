@@ -1,0 +1,28 @@
+.body {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px var(--panel-padding) var(--panel-padding);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.badges > span {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-fallback);
+  font-size: 12px;
+}
+
+.badges > .stale { color: var(--warning); }
+.context { color: var(--text-secondary); }
+
+.skeleton { display: grid; gap: 12px; }
+.skeleton > span { height: 58px; border-radius: var(--radius-control); background: var(--surface-raised); }

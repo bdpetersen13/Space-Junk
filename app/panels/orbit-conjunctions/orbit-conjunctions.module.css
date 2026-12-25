@@ -1,0 +1,21 @@
+.objects { min-width: 180px; }
+.objectStatus { color: var(--text-secondary); cursor: help; }
+.explainer { align-self: start; color: var(--text-secondary); font-size: 12px; }
+.explainer summary { color: var(--accent-soft); cursor: pointer; min-height: 44px; align-content: center; }
+.pair { cursor: pointer; }
+.pair:hover { background: color-mix(in srgb, var(--surface-raised) 48%, transparent); }
+.objectStatus { position: relative; }
+.tooltip {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 4px);
+  left: 0;
+  padding: 4px 8px;
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  white-space: nowrap;
+}
+.objectStatus:is(:hover, :focus-visible) .tooltip { display: block; }

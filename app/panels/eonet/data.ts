@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { fetchJson } from "@/lib/server/fetch-json";
 import type { PanelError, PanelResult } from "@/lib/panel-result";
 import { getMapEvents, type EonetFeed } from "./events";
@@ -55,7 +56,11 @@ function featureCollection(value: unknown): value is EonetFeed {
   );
 }
 
-export async function getEonetFeed(): Promise<PanelResult<{ feed: EonetFeed; count: number }>> {
+type EonetResult = PanelError | (
+  Exclude<PanelResult<{ feed: EonetFeed; count: number }>, PanelError> & { retrievedAt: number }
+);
+
+export const getEonetFeed = cache(async (): Promise<EonetResult> => {
   const endpoint = process.env.EONET_API_URL ?? "https://eonet.gsfc.nasa.gov/api/v3/events/geojson";
   if (!URL.canParse(endpoint)) {
     return { status: "error", kind: "request", detail: "The NASA EONET endpoint is invalid." };
@@ -71,5 +76,7 @@ export async function getEonetFeed(): Promise<PanelResult<{ feed: EonetFeed; cou
   if (!featureCollection(result.data)) return schemaError;
 
   const count = getMapEvents(result.data).length;
-  return count > 0 ? { status: "ready", data: { feed: result.data, count } } : { status: "empty" };
-}
+  return count > 0
+    ? { status: "ready", data: { feed: result.data, count }, retrievedAt: result.retrievedAt }
+    : { status: "empty", retrievedAt: result.retrievedAt };
+});

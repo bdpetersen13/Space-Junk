@@ -13,7 +13,7 @@
   background: radial-gradient(ellipse at center, var(--background), var(--background-deep));
 }
 
-.map {
+.viewport > .map {
   position: absolute;
   inset: 0;
 }
@@ -70,8 +70,9 @@
   bottom: 8px;
   left: 8px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 4px 12px;
   padding: 4px 8px;
   border-radius: var(--radius-control);
   background: var(--background-deep);
@@ -80,7 +81,17 @@
   pointer-events: none;
 }
 
-.legend span {
+.legend p { display: flex; align-items: center; gap: 6px; }
+
+.legend .recent,
+.legend .predicted {
+  width: 14px;
+  border-top: 2px dashed var(--text-secondary);
+}
+
+.legend .predicted { border-color: var(--accent); }
+
+.legend .coverage {
   width: 10px;
   height: 10px;
   border: 1px solid var(--accent);
@@ -198,3 +209,9 @@
     column-gap: 24px;
   }
 }
+
+:global([data-panel="orbit-tiangong"][data-view="expanded"]):has(.tracker) {
+  min-height: max(430px, calc(100dvh - 108px));
+}
+
+:global([data-panel="orbit-tiangong"]) .telemetry { grid-template-columns: minmax(0, 1fr); }

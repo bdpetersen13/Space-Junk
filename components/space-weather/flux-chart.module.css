@@ -1,0 +1,111 @@
+.figure {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+}
+
+.legend,
+.axis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.legend :is(.primary, .secondary)::before {
+  display: inline-block;
+  width: 12px;
+  margin-right: 6px;
+  border-top: 2px solid var(--accent);
+  vertical-align: middle;
+  content: "";
+}
+
+.legend .secondary::before { border-color: var(--text-muted); }
+
+.graph {
+  position: relative;
+  height: clamp(164px, 22vw, 230px);
+  border-radius: var(--radius-control);
+  background: var(--surface-fallback);
+}
+
+.band {
+  position: absolute;
+  inset-inline: 8px;
+  height: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.band::after {
+  position: absolute;
+  inset-inline: 16px 0;
+  border-top: 1px solid var(--divider);
+  content: "";
+}
+
+.band span { display: inline-block; transform: translateY(-50%); }
+
+.plot { position: absolute; inset: 0 18px 0 24px; }
+.lines, .scrubber { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scrubber { cursor: crosshair; border-radius: var(--radius-control); }
+.lines path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.longLine { stroke: var(--accent); stroke-width: 1.5px; }
+.shortLine { stroke: var(--text-muted); stroke-width: 1px; }
+
+.cursor {
+  position: absolute;
+  inset-block: 0;
+  border-left: 1px dashed var(--text-muted);
+  pointer-events: none;
+}
+
+.readingPoint {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.marker {
+  position: absolute;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: var(--radius-control);
+  color: var(--warning);
+  text-decoration: none;
+  transform: translate(-50%, -50%);
+}
+
+.marker:focus-visible,
+.marker:hover { z-index: 1; }
+.marker[data-static] { pointer-events: none; }
+
+.marker span {
+  margin-bottom: 30px;
+  border-radius: 3px;
+  background: var(--surface-fallback);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.marker::after {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: var(--surface-fallback);
+  content: "";
+}
+
+.axis { justify-content: space-between; padding-inline: 24px 14px; }
+.reading { min-height: 1.5em; color: var(--text-secondary); font-size: 12px; overflow-wrap: anywhere; }

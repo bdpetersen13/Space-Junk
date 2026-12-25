@@ -6,10 +6,11 @@ import { browser } from "react-dom";
 import { PanelFrame, type PanelView } from "@/components/dashboard/panel-frame";
 import { PanelState } from "@/components/dashboard/panel-state";
 import { RetryButton } from "@/components/dashboard/retry-button.client";
+import type { CompactRow } from "@/lib/sources/celestrak/compact";
 import type { PanelResult } from "@/lib/panel-result";
 import { retryIss } from "./actions";
 import { IssMap } from "./iss-map.client";
-import { issPanelFrame, type IssCoordinates, type IssPosition } from "./telemetry";
+import { formatIssCoordinate, issPanelFrame, type IssCoordinates, type IssPosition } from "./telemetry";
 import styles from "./iss.module.css";
 
 type Observation = { position: IssPosition; track: readonly IssCoordinates[] };
@@ -70,20 +71,16 @@ function IssHistory({ history, position }: { history: Promise<IssCoordinates[]>;
   return null;
 }
 
-function coordinate(value: number | null, positive: string, negative: string) {
-  return value === null ? "Unavailable" : `${Math.abs(value).toFixed(2)}° ${value < 0 ? negative : positive}`;
-}
-
 function Readout({ position }: { position: IssPosition }) {
   const { latitude, longitude, altitudeKm, velocityKph, footprintDiameterKm, solarLatitude, solarLongitude } = position;
   const values = [
-    ["Latitude", coordinate(latitude, "N", "S")],
-    ["Longitude", coordinate(longitude, "E", "W")],
+    ["Latitude", formatIssCoordinate(latitude, "N", "S")],
+    ["Longitude", formatIssCoordinate(longitude, "E", "W")],
     ["Altitude", altitudeKm === null ? "Unavailable" : `${altitude.format(altitudeKm)} km`],
     ["Velocity", velocityKph === null ? "Unavailable" : `${wholeNumber.format(velocityKph)} km/h`],
     ["Footprint diameter", footprintDiameterKm === null ? "Unavailable" : `${wholeNumber.format(footprintDiameterKm)} km`],
-    ["Solar latitude", coordinate(solarLatitude, "N", "S")],
-    ["Solar longitude", coordinate(solarLongitude, "E", "W")],
+    ["Solar latitude", formatIssCoordinate(solarLatitude, "N", "S")],
+    ["Solar longitude", formatIssCoordinate(solarLongitude, "E", "W")],
   ];
   return (
     <dl className={styles.readout} aria-label="ISS telemetry">
@@ -106,10 +103,11 @@ function StateIcon({ kind }: { kind: "signal-loss" | "request-failed" }) {
   return <Image className={styles.stateIcon} src={`/assets/iss-icons/iss-marker-${kind}@2x.png`} alt="" width={32} height={32} unoptimized />;
 }
 
-export function IssTracker({ result, view, history }: {
+export function IssTracker({ result, view, history, prediction }: {
   result: PanelResult<IssPosition>;
   view: PanelView;
   history: Promise<IssCoordinates[]> | null;
+  prediction: Promise<CompactRow | null> | null;
 }) {
   const recent = useSyncExternalStore(subscribe, () => observations, () => noObservations);
   const current = result.status === "ready" ? result.data : null;
@@ -132,7 +130,7 @@ export function IssTracker({ result, view, history }: {
   }
 
   return (
-    <PanelFrame {...issPanelFrame} view={view} state={state}>
+    <PanelFrame {...issPanelFrame} expandedHref="/panels/iss?from=orbit" view={view} state={state}>
       {current && history && <Suspense fallback={null}><IssHistory history={history} position={current} /></Suspense>}
       {result.status === "error" ? (
         <PanelState state="error" title="Connection failed" error={result} icon={<StateIcon kind="request-failed" />} headingLevel={view === "expanded" ? 2 : 3}>
@@ -141,10 +139,7 @@ export function IssTracker({ result, view, history }: {
       ) : position ? (
         <div className={styles.tracker} data-freshness={last ? "stale" : "live"}>
           <div className={styles.viewport}>
-            <IssMap position={position} stale={Boolean(last)} track={track} />
-            {!last && position.footprintDiameterKm !== null && (
-              <p className={styles.legend}><span aria-hidden="true" /> Ground coverage</p>
-            )}
+            <IssMap position={position} stale={Boolean(last)} track={track} prediction={prediction} />
           </div>
           <div className={styles.telemetry}>
             {lastKnownAt !== null ? (

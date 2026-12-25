@@ -1,274 +1,223 @@
-import { spawn } from "node:child_process";
-import { randomUUID } from "node:crypto";
-import { once } from "node:events";
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
-import { expect, test as base } from "@playwright/test";
+import { expect } from "@playwright/test";
+import {
+  cad60dFixture,
+  cadApophisFixture,
+  cadEmptyFixture,
+  cadFields,
+  cadPha60dFixture,
+  makeReorderedCadFixture,
+} from "../fixtures/jpl/example";
+import { sourceFixture, test as base, type Fixture } from "./support/fixtures";
+import { startMockUpstream } from "./support/mock-upstream";
+import { withNextApp } from "./support/next-app";
+import { jplSsdReply, json } from "./support/sources";
 
-type Response = { body: string; status: number; headers?: Record<string, string> } | "disconnect";
-type MockReply = Response | ((url: URL) => Response);
-
-const json = (body: unknown, status = 200, headers?: Record<string, string>): Response =>
-  ({ body: JSON.stringify(body), status, headers });
-const emptyFeed = { element_count: 0, near_earth_objects: {} };
-const overLimit = { error: { code: "OVER_RATE_LIMIT" } };
 const panelSelector = '[data-panel="neows"]:not([data-state="loading"]):visible';
 
-function readyFeed(date: string, extraCount = 0) {
-  const approach = {
-    close_approach_date: date,
-    miss_distance: { kilometers: "1234567.8912345" },
-    relative_velocity: { kilometers_per_hour: "27312.625" },
-  };
-  const diameter = { estimated_diameter_min: 0.123456789, estimated_diameter_max: 0.456789123 };
-  return {
-    element_count: 2 + extraCount,
-    near_earth_objects: {
-      [date]: [
-        {
-          id: "10001", name: "(2026 XA)", is_potentially_hazardous_asteroid: true,
-          estimated_diameter: { kilometers: diameter }, close_approach_data: [approach],
-        },
-        {
-          id: "10002", name: "(2026 XB)", is_potentially_hazardous_asteroid: false,
-          estimated_diameter: { kilometers: { ...diameter, estimated_diameter_max: 0.234567891 } },
-          close_approach_data: [{ ...approach, miss_distance: { kilometers: "2245678.01234" } }],
-        },
-        ...Array.from({ length: extraCount }, (_, index) => ({
-          id: String(10003 + index),
-          name: `(2026 XC${index})`,
-          is_potentially_hazardous_asteroid: false,
-          estimated_diameter: { kilometers: diameter },
-          close_approach_data: [{ ...approach, miss_distance: { kilometers: String(3_000_000 + index) } }],
-        })),
-      ],
-    },
+function cadReplyWith(mainFixture: unknown, phaReply = json(cadPha60dFixture)) {
+  return (url: URL) => {
+    if (!url.pathname.endsWith("/cad.api")) return jplSsdReply(url);
+    if (url.searchParams.get("des") === "99942") return json(cadApophisFixture);
+    if (url.searchParams.get("pha") === "true") return phaReply;
+    return json(mainFixture);
   };
 }
 
-const test = base.extend<{
-  neo: { url: string; requests: URL[]; reply: (response: MockReply) => void };
-}>({
-  neo: async ({}, runTest) => {
-    let response: MockReply | undefined;
-    const requests: URL[] = [];
-    const upstream = createServer((request, reply) => {
-      const url = new URL(request.url ?? "/", "http://fixture.local");
-      if (!url.pathname.startsWith("/neo/")) {
-        reply.writeHead(200, { "Content-Type": "application/json" });
-        reply.end(url.pathname.startsWith("/iss/") ? "{}"
-          : url.pathname.startsWith("/eonet/") ? '{"type":"FeatureCollection","features":[]}' : "[]");
-        return;
-      }
-      requests.push(url);
-      const next = typeof response === "function"
-        ? response(url)
-        : response ?? json(readyFeed(url.searchParams.get("start_date") ?? ""));
-      if (next === "disconnect") {
-        request.socket.destroy();
-        return;
-      }
-      reply.writeHead(next.status, { "Content-Type": "application/json", ...next.headers });
-      reply.end(next.body);
-    });
-    upstream.listen(0, "127.0.0.1");
-    await once(upstream, "listening");
-    const origin = `http://127.0.0.1:${(upstream.address() as AddressInfo).port}`;
-    const child = spawn(process.execPath, [
-      require.resolve("next/dist/bin/next"), "start", "--hostname", "127.0.0.1", "--port", "0",
-    ], {
-      env: {
-        ...process.env,
-        NASA_API_KEY: "neo-fixture-secret",
-        NEOWS_API_URL: `${origin}/neo/${randomUUID()}/feed`,
-        APOD_API_URL: `${origin}/apod/${randomUUID()}`,
-        ISS_API_URL: `${origin}/iss/${randomUUID()}`,
-        DONKI_GST_API_URL: `${origin}/gst/${randomUUID()}`,
-        EONET_API_URL: `${origin}/eonet/${randomUUID()}`,
-      },
-    });
+function makeLargeCadFixture(total: number) {
+  const baseRow = cad60dFixture.data[0]!;
+  return {
+    signature: cad60dFixture.signature,
+    count: total,
+    fields: [...cadFields],
+    data: Array.from({ length: total }, (_, index) => {
+      const copy = [...baseRow];
+      copy[0] = `2026 YP${index + 1}`;
+      copy[3] = `2026-Dec-${String(21 + (index % 8)).padStart(2, "0")} 10:02`;
+      copy[4] = (0.003 + index * 0.001).toFixed(6);
+      copy[5] = (0.0029 + index * 0.001).toFixed(6);
+      copy[6] = (0.0031 + index * 0.001).toFixed(6);
+      copy[13] = `   (2026 YP${index + 1})`;
+      return copy;
+    }),
+  };
+}
 
-    try {
-      const url = await new Promise<string>((resolve, reject) => {
-        let output = "";
-        const timer = setTimeout(() => reject(new Error(`Next did not start.\n${output}`)), 15_000);
-        child.once("error", (error) => {
-          clearTimeout(timer);
-          reject(error);
-        });
-        child.once("exit", () => {
-          clearTimeout(timer);
-          reject(new Error(`Next exited.\n${output}`));
-        });
-        child.stderr?.on("data", (chunk) => { output += String(chunk); });
-        child.stdout?.on("data", (chunk) => {
-          output += String(chunk);
-          const readyUrl = output.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
-          if (readyUrl && output.includes("Ready in")) {
-            clearTimeout(timer);
-            resolve(readyUrl);
-          }
-        });
-      });
-      await runTest({ url, requests, reply: (next) => { response = next; } });
-    } finally {
-      if (child.exitCode === null && child.signalCode === null && child.pid) {
-        const exited = once(child, "exit");
-        child.kill();
-        await exited;
-      }
-      upstream.closeAllConnections();
-      upstream.close();
-    }
+const test = base.extend<{ jpl: Fixture<URL> }>({
+  jpl: async ({ app }, runTest) => {
+    const fixture = sourceFixture(app, "/jpl/", ({ url }) => url);
+    fixture.reply(cadReplyWith(cad60dFixture));
+    await runTest(fixture);
   },
 });
 
-test("shows a compact approach table and opens the full measurements using the same feed", async ({ page, neo }) => {
+test("AC-NEO-01, AC-NEO-03, AC-NEO-07: renders keyless JPL CAD close approaches, TDB≈UTC, PHA chips, and expanded measurements", async ({
+  page,
+  jpl,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  const response = await page.goto(`${neo.url}/?apod=2026-12-05`);
+  await page.goto(`${jpl.url}/consoles/near-earth?apod=2026-12-05`);
+
   const panel = page.locator(panelSelector);
   await expect(panel).toHaveAttribute("data-state", "ready");
-  await expect(panel.getByText("1.2M km", { exact: true })).toBeVisible();
-  await expect(panel.getByText("1,234,567.8912345 km", { exact: true })).toHaveCount(0);
-  const hazardous = panel.getByRole("row").filter({ hasText: "(2026 XA)" });
-  await expect(hazardous.getByRole("cell", { name: "Yes", exact: true })).toBeVisible();
-  await expect(hazardous.getByRole("meter")).toHaveAttribute("value", "0.456789123");
-  await expect(panel.getByRole("row").filter({ hasText: "(2026 XB)" }).getByRole("cell", { name: "No" })).toBeVisible();
-  await expect(panel.getByRole("link", { name: /more in expanded view/ })).toHaveCount(0);
+  await expect(panel.getByRole("heading", { name: "Close approaches" })).toBeVisible();
+  await expect(panel.getByText("Next 60 days · within 10 LD")).toBeVisible();
+  await expect(panel.getByText("3 objects")).toBeVisible();
 
-  expect(await response?.text()).not.toContain("neo-fixture-secret");
-  expect(neo.requests).toHaveLength(1);
-  const query = neo.requests[0].searchParams;
-  expect(query.get("api_key")).toBe("neo-fixture-secret");
-  expect(Date.parse(query.get("end_date")!) - Date.parse(query.get("start_date")!)).toBe(6 * 86_400_000);
+  // AC-NEO-03: 2026-Dec-27 10:02 TDB -> Dec 27 10:01 ≈UTC with TDB tooltip
+  const ypRow = panel.getByRole("row").filter({ hasText: "2026 YP" });
+  await expect(ypRow).toContainText("Dec 27 10:01 ≈UTC");
+  await expect(ypRow.locator("time")).toHaveAttribute(
+    "title",
+    /JPL reports TDB.*about 69 seconds ahead of UTC/,
+  );
+  await expect(ypRow).toContainText("1.41 LD");
+  await expect(ypRow).toContainText("543,000 km");
+  await expect(ypRow).toContainText("~3.5–7.8 m");
+  await expect(ypRow).toContainText("est.");
+  await expect(ypRow.getByText("PHA", { exact: true })).toHaveCount(0);
 
-  await panel.getByRole("link", { name: "Near-Earth Objects" }).click();
-  await expect(page).toHaveURL(/\/panels\/neows\?apod=2026-12-05$/);
-  await expect(panel.getByRole("heading", { name: "Near-Earth Objects", level: 1 })).toBeVisible();
-  const fullMissDistance = panel.getByRole("cell", { name: "1,234,567.8912345 km", exact: true });
-  await expect(fullMissDistance).toBeVisible();
-  await expect(panel.getByRole("cell", { name: "0.123456789–0.456789123 km", exact: true })).toBeVisible();
-  await expect(panel.getByRole("cell", { name: "27,312.625 km/h", exact: true }).first()).toBeVisible();
-  await expect(panel.getByRole("meter")).toHaveCount(0);
-  expect(neo.requests).toHaveLength(1);
+  // Wide uncertainty row (>10% band) gets inline ±
+  const xp5Row = panel.getByRole("row").filter({ hasText: "2026 XP5" });
+  await expect(xp5Row).toContainText("2.17 LD ±");
 
-  await page.setViewportSize({ width: 390, height: 740 });
-  await expect(fullMissDistance).toBeInViewport();
-  expect(await page.locator("body").evaluate((body) => body.scrollWidth)).toBe(390);
-  await page.getByRole("link", { name: "Back to dashboard" }).click();
-  await expect(page).toHaveURL(/\/\?apod=2026-12-05$/);
-});
+  // AC-NEO-07: Only 2020 OP3 has the PHA chip; measured diameter shown
+  const op3Row = panel.getByRole("row").filter({ hasText: "2020 OP3" });
+  await expect(op3Row.getByText("PHA", { exact: true })).toBeVisible();
+  await expect(op3Row).toContainText("185 m");
+  await expect(op3Row).toContainText("measured");
 
-test("shows only the approaches that fit and places Space Weather below both maps", async ({ page, neo }) => {
-  const total = 14;
-  neo.reply((url) => json(readyFeed(url.searchParams.get("start_date")!, total - 2)));
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`${neo.url}/?apod=2026-12-05`);
-  const panel = page.locator(panelSelector);
-  const rows = panel.locator("tbody tr");
-  const more = panel.getByRole("link", { name: /^\+\d+ more in expanded view$/ });
-  await expect(panel).toHaveAttribute("data-state", "ready");
-  await expect(more).toBeVisible();
-
-  async function checkPreview(width: number) {
-    await expect.poll(async () => {
-      const [last, footer] = await Promise.all([rows.last().boundingBox(), more.boundingBox()]);
-      if (!last || !footer) return false;
-      const gap = footer.y - (last.y + last.height);
-      return gap >= -1 && gap < last.height;
-    }).toBe(true);
-    await expect.poll(async () => Number((await more.innerText()).match(/^\+(\d+)/)?.[1]) + await rows.count())
-      .toBe(total);
-    const count = await rows.count();
-    expect(count).toBeGreaterThan(1);
-    const order = await page.locator(".dashboard-grid > [data-panel]:visible").evaluateAll(
-      (panels) => panels.map((item) => item.getAttribute("data-panel")),
-    );
-    expect(order).toEqual(["apod", "neows", "eonet", "iss", "donki"]);
-    const [apod, neoPanel, earth, iss, weather] = await Promise.all(order.map(
-      (id) => page.locator(`.dashboard-grid > [data-panel="${id}"]:visible`).boundingBox(),
-    ));
-    expect(weather!.y).toBeGreaterThan(Math.max(earth!.y + earth!.height, iss!.y + iss!.height));
-    expect(weather!.x).toBe(apod!.x);
-    expect(weather!.x + weather!.width).toBeCloseTo(Math.max(neoPanel!.x + neoPanel!.width, iss!.x + iss!.width), 0);
-    if (width >= 1200) {
-      expect(neoPanel!.y).toBe(apod!.y);
-      expect(neoPanel!.height).toBe(apod!.height);
-    }
-    return count;
+  // AC-NEO-01: No request contains api_key or /neo/rest/; CAD calls hit /cad.api only
+  const cadRequests = jpl.requests.filter((u) => u.pathname.endsWith("/cad.api"));
+  expect(cadRequests.length).toBeGreaterThanOrEqual(2);
+  for (const reqUrl of jpl.requests) {
+    expect(reqUrl.searchParams.has("api_key")).toBe(false);
+    expect(reqUrl.pathname).not.toContain("/neo/rest/");
   }
 
-  const desktopCount = await checkPreview(1440);
-  await page.setViewportSize({ width: 1920, height: 1080 });
-  await expect.poll(() => rows.count()).toBeGreaterThan(desktopCount);
-  await checkPreview(1920);
-  await page.setViewportSize({ width: 900, height: 900 });
-  await checkPreview(900);
-  await page.setViewportSize({ width: 390, height: 740 });
-  await checkPreview(390);
+  // Sort by distance puts 2026 YP (1.41 LD) first, 2026 XP5 (2.17 LD) second
+  await panel.getByRole("button", { name: "Distance" }).click();
+  await expect(panel.locator("thead th").nth(2)).toHaveAttribute("aria-sort", "ascending");
 
-  await more.click();
-  await expect(page).toHaveURL(/\/panels\/neows\?apod=2026-12-05$/);
-  await expect(rows).toHaveCount(total);
-  await expect(more).toHaveCount(0);
+  // Open expanded view and preserve ?apod=2026-12-05
+  await panel.getByRole("link", { name: "Close approaches" }).click();
+  await expect(page).toHaveURL(/\/panels\/neows\?apod=2026-12-05&from=near-earth$/);
+  await expect(panel.getByRole("heading", { name: "Close approaches", level: 1 })).toBeVisible();
+  await expect(panel).toContainText("1.40–1.42 LD");
+  await expect(panel).toContainText("2.11 km/s");
+  await expect(panel).toContainText("00:32");
+
+  // Mobile viewport check: no horizontal page overflow
+  await page.setViewportSize({ width: 390, height: 740 });
+  expect(await page.locator("body").evaluate((body) => body.scrollWidth)).toBe(390);
+  await page.getByRole("link", { name: "Back to Near-Earth" }).click();
+  await expect(page).toHaveURL(/\/consoles\/near-earth\?apod=2026-12-05&from=near-earth$/);
 });
 
-test("distinguishes a quota denial with reset timing from a successful empty feed", async ({ page, neo }) => {
-  const reset = new Date(Math.floor((Date.now() + 600_000) / 1000) * 1000);
-  neo.reply(json(overLimit, 429, { "Retry-After": reset.toUTCString() }));
-  await page.goto(`${neo.url}/`);
+test("AC-NEO-02 & AC-NEO-07: reads reordered CAD columns by name and degrades gracefully when PHA call fails", async ({
+  page,
+  jpl,
+}) => {
+  // Reordered fields + HTTP 500 on pha=true
+  jpl.reply(cadReplyWith(makeReorderedCadFixture(), json({}, 500)));
+  await page.goto(`${jpl.url}/panels/neows`);
   const panel = page.locator(panelSelector);
+  await expect(panel).toHaveAttribute("data-state", "ready");
+  await expect(panel.getByRole("row").filter({ hasText: "2026 YP" })).toContainText("1.41 LD");
+  await expect(panel.getByText("PHA", { exact: true })).toHaveCount(0);
+  await expect(panel.getByText("PHA flags unavailable")).toBeVisible();
+});
+
+test("caps compact preview at 5 rows and shows all rows in expanded view using the shared cache", async ({
+  page,
+  jpl,
+}) => {
+  jpl.reply(cadReplyWith(makeLargeCadFixture(8)));
+  await page.goto(`${jpl.url}/consoles/near-earth?apod=2026-12-05`);
+  const compactPanel = page.locator(panelSelector);
+  await expect(compactPanel).toHaveAttribute("data-state", "ready");
+  await expect(compactPanel.locator("tbody tr")).toHaveCount(5);
+  const moreLink = compactPanel.getByRole("link", { name: "+3 more in expanded view" });
+  await expect(moreLink).toBeVisible();
+  await moreLink.click();
+  await expect(page).toHaveURL(/\/panels\/neows\?apod=2026-12-05&from=near-earth$/);
+  await expect(page.locator(panelSelector).locator("tbody tr")).toHaveCount(8);
+});
+
+test("keeps JPL HTTP 429 rate-limit, 503 maintenance, parse, schema, request, and empty states distinct", async ({
+  page,
+  jpl,
+}) => {
+  const reset = new Date(Math.floor((Date.now() + 600_000) / 1000) * 1000);
+  jpl.reply(json({}, 429, { "Retry-After": reset.toUTCString() }));
+  await page.goto(`${jpl.url}/panels/neows`);
+  const panel = page.locator(panelSelector);
+  const retry = panel.getByRole("button", { name: "Retry" });
+
   await expect(panel).toHaveAttribute("data-state", "error");
   await expect(panel.locator('[data-error-kind="rate_limit"]')).toBeVisible();
-  await expect(panel.getByRole("alert")).toContainText("Data paused");
-  await expect(panel.getByRole("alert")).toContainText("Rate limit reached");
+  await expect(panel.getByRole("alert")).toContainText("JPL rate limit reached");
   await expect(panel.getByRole("alert")).toContainText("Resets at");
   await expect(panel.getByRole("alert").locator("time")).toHaveAttribute("datetime", reset.toISOString());
-  await expect(panel.getByRole("alert").locator("time")).toContainText("UTC");
   await expect(panel.locator('img[src$="/rate-limit.png"]')).toBeVisible();
-  await expect(panel.getByText("Empty sky", { exact: true })).toHaveCount(0);
+  await expect(panel.getByText(/No asteroids predicted/)).toHaveCount(0);
 
-  await panel.getByRole("link", { name: "Near-Earth Objects" }).click();
-  await expect(panel.getByRole("alert")).toContainText("Rate limit reached");
-  await expect(panel.getByRole("alert").locator("time")).toHaveAttribute("datetime", reset.toISOString());
-  expect(neo.requests).toHaveLength(1);
+  // HTTP 503 -> JPL SSD service temporarily unavailable (HTTP 503)
+  jpl.reply(json({}, 503));
+  await retry.click();
+  await expect(panel).toHaveAttribute("data-state", "error");
+  await expect(panel.getByRole("alert")).toContainText(
+    "JPL SSD service temporarily unavailable (HTTP 503).",
+  );
 
-  neo.reply(json(overLimit, 200, { "Retry-After": "unknown" }));
-  await panel.getByRole("button", { name: "Retry" }).click();
-  await expect(panel.getByRole("alert")).toContainText("Reset time unavailable");
-  await expect(panel.getByRole("alert").locator("time")).toHaveCount(0);
+  // Unreadable JSON -> parse
+  jpl.reply({ status: 200, body: "{" });
+  await retry.click();
+  await expect(panel.getByRole("alert")).toContainText("unreadable JSON");
 
-  neo.reply(json(emptyFeed, 200, { "X-RateLimit-Remaining": "0" }));
-  await panel.getByRole("button", { name: "Retry" }).click();
+  // count > 0 without fields -> schema
+  jpl.reply(json({ signature: cadEmptyFixture.signature, count: 2 }));
+  await retry.click();
+  await expect(panel.getByRole("alert")).toContainText("unexpected response format");
+
+  // Disconnect -> request
+  jpl.reply("disconnect");
+  await retry.click();
+  await expect(panel.getByRole("alert")).toContainText("Could not reach JPL");
+
+  // count: 0 -> empty
+  jpl.reply(cadReplyWith(cadEmptyFixture));
+  await retry.click();
   await expect(panel).toHaveAttribute("data-state", "empty");
-  await expect(panel.getByText("Empty sky", { exact: true })).toBeVisible();
-  await expect(panel.getByText("Live", { exact: true })).toBeVisible();
-  await expect(panel.getByText("The sky is clear for this date range.")).toBeVisible();
+  await expect(
+    panel.getByText("No asteroids predicted within 10 lunar distances in the next 60 days."),
+  ).toBeVisible();
   await expect(panel.locator('img[src$="/all-clear.png"]')).toBeVisible();
-  await expect(panel.locator("time")).toHaveCount(2);
   await expect(panel.getByRole("alert")).toHaveCount(0);
 });
 
-test("keeps malformed feeds and upstream failures out of the empty state", async ({ page, neo }) => {
-  neo.reply(json({ error: { code: "API_KEY_INVALID" } }, 403));
-  await page.goto(`${neo.url}/panels/neows`);
-  const panel = page.locator(panelSelector);
-  const retry = panel.getByRole("button", { name: "Retry" });
-  const alert = panel.getByRole("alert");
-  await expect(panel).toHaveAttribute("data-state", "error");
-  await expect(alert).toContainText("HTTP 403");
+test("loads Overview and Near-Earth with an empty server environment and zero credentials", async ({
+  page,
+}) => {
+  const upstream = await startMockUpstream();
+  upstream.reply("/jpl/", cadReplyWith(cad60dFixture));
+  try {
+    await withNextApp(
+      upstream.origin,
+      async (origin) => {
+        const homeRes = await page.goto(origin);
+        const homeHtml = (await homeRes?.text()) ?? "";
+        expect(homeHtml).not.toContain("credentials are missing");
+        await expect(page.locator('[data-state="error"]')).toHaveCount(0);
 
-  neo.reply({ status: 200, body: "{" });
-  await retry.click();
-  await expect(alert).toContainText("unreadable JSON");
-
-  neo.reply(json({ ...emptyFeed, element_count: 1 }));
-  await retry.click();
-  await expect(alert).toContainText("unexpected response format");
-
-  neo.reply("disconnect");
-  await retry.click();
-  await expect(alert).toContainText("Could not reach NASA NeoWs");
-  await expect(panel.getByText("Empty sky", { exact: true })).toHaveCount(0);
-  await expect(panel.locator('img[src$="/rate-limit.png"]')).toHaveCount(0);
+        const neoRes = await page.goto(`${origin}/consoles/near-earth`);
+        const neoHtml = (await neoRes?.text()) ?? "";
+        expect(neoHtml).not.toContain("credentials are missing");
+        await expect(page.locator(panelSelector)).toHaveAttribute("data-state", "ready");
+        await expect(page.locator('[data-state="error"]')).toHaveCount(0);
+      },
+      { emptyEnv: true },
+    );
+  } finally {
+    await upstream.close();
+  }
 });

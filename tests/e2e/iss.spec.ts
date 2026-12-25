@@ -1,9 +1,6 @@
-import { spawn } from "node:child_process";
-import { randomUUID } from "node:crypto";
-import { once } from "node:events";
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
-import { expect, test as base } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { sourceFixture, stubEarthImagery, test as base, type Fixture } from "./support/fixtures";
+import { json, type Response } from "./support/sources";
 import { issMapGeometry } from "../../app/panels/iss/geometry";
 
 const telemetry = {
@@ -31,89 +28,23 @@ function localTimestamp(dateTime: string) {
   return `${date.format(instant)} ${time.format(instant)}`;
 }
 
-type Reply = { body: string; status: number } | "disconnect";
-function json(body: unknown, status = 200): Reply {
-  return { body: JSON.stringify(body), status };
-}
-
-const test = base.extend<{ iss: { url: string; reply: (next: Reply) => void; requests: string[] } }>({
-  iss: async ({ page }, runTest) => {
-    const requests: string[] = [];
-    let response = json(telemetry);
-    const upstream = createServer((request, reply) => {
-      const url = new URL(request.url ?? "/", "http://fixture.local");
-      if (url.pathname.startsWith("/neo/")) {
-        reply.writeHead(200, { "Content-Type": "application/json" })
-          .end('{"element_count":0,"near_earth_objects":{}}');
-        return;
-      }
-      if (!url.pathname.startsWith("/iss/")) {
-        reply.writeHead(200, { "Content-Type": "application/json" }).end(
-          url.pathname.startsWith("/eonet/") ? '{"type":"FeatureCollection","features":[]}' : "[]",
-        );
-        return;
-      }
-      requests.push(url.pathname + url.search);
-      if (url.pathname.endsWith("/positions")) {
+const test = base.extend<{ iss: Fixture<string, Response> }>({
+  iss: async ({ app, page }, runTest) => {
+    const fixture = sourceFixture(app, "/iss/", ({ url }) => url.pathname + url.search);
+    await stubEarthImagery(page);
+    const reply = (next: Response) => {
+      fixture.reply((url) => {
+        if (!url.pathname.endsWith("/positions")) return next;
         const timestamps = url.searchParams.get("timestamps")?.split(",") ?? [];
-        reply.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(
-          timestamps.map((timestamp, index) => ({
-            timestamp: Number(timestamp),
-            latitude: 10 + index,
-            longitude: 165 + index * 2,
-          })),
-        ));
-        return;
-      }
-      if (response === "disconnect") {
-        request.socket.destroy();
-        return;
-      }
-      reply.writeHead(response.status, { "Content-Type": "application/json" }).end(response.body);
-    });
-    upstream.listen(0, "127.0.0.1");
-    await once(upstream, "listening");
-    const origin = `http://127.0.0.1:${(upstream.address() as AddressInfo).port}`;
-    const child = spawn(process.execPath, [
-      require.resolve("next/dist/bin/next"), "start", "--hostname", "127.0.0.1", "--port", "0",
-    ], {
-      env: {
-        ...process.env,
-        APOD_API_URL: `${origin}/apod/${randomUUID()}`,
-        ISS_API_URL: `${origin}/iss/${randomUUID()}`,
-        NEOWS_API_URL: `${origin}/neo/${randomUUID()}`,
-        DONKI_GST_API_URL: `${origin}/gst/${randomUUID()}`,
-        EONET_API_URL: `${origin}/eonet/${randomUUID()}`,
-        NASA_API_KEY: "iss-fixture-secret",
-      },
-    });
-    const url = new Promise<string>((resolve, reject) => {
-      let output = "";
-      child.on("error", reject);
-      child.on("exit", () => reject(new Error(`Next exited.\n${output}`)));
-      child.stderr?.on("data", (chunk) => { output += String(chunk); });
-      child.stdout?.on("data", (chunk) => {
-        output += String(chunk);
-        const readyUrl = output.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
-        if (readyUrl && output.includes("Ready in")) resolve(readyUrl);
+        return json(timestamps.map((timestamp, index) => ({
+          timestamp: Number(timestamp),
+          latitude: 10 + index,
+          longitude: 165 + index * 2,
+        })));
       });
-    });
-
-    try {
-      await page.route("https://gibs.earthdata.nasa.gov/**", (route) => route.fulfill({
-        path: "public/assets/earth-texture.webp",
-        contentType: "image/webp",
-      }));
-      await runTest({ url: await url, requests, reply: (next) => { response = next; } });
-    } finally {
-      if (child.exitCode === null && child.signalCode === null && child.pid) {
-        const exited = once(child, "exit");
-        child.kill();
-        await exited;
-      }
-      upstream.closeAllConnections();
-      upstream.close();
-    }
+    };
+    reply(json(telemetry));
+    await runTest({ url: fixture.url, get requests() { return fixture.requests; }, reply });
   },
 });
 
@@ -157,7 +88,7 @@ test("opens a full-size globe and keeps the ISS marker the same size when zoomin
   await page.setViewportSize({ width: 1280, height: 900 });
   const imagery = page.waitForResponse((response) => response.url().includes("BlueMarble_ShadedRelief_Bathymetry") && response.ok());
   const startedAt = Date.now();
-  await page.goto(`${iss.url}/?apod=2026-12-05`);
+  await page.goto(`${iss.url}/consoles/orbit?apod=2026-12-05`);
   const panel = page.locator(panelSelector);
   const canvas = panel.locator("canvas.maplibregl-canvas");
   await expect(panel).toHaveAttribute("data-state", "ready");
@@ -181,7 +112,7 @@ test("opens a full-size globe and keeps the ISS marker the same size when zoomin
   const compact = await canvas.boundingBox();
 
   await panel.getByRole("link", { name: "ISS Tracker" }).click();
-  await expect(page).toHaveURL(/\/panels\/iss\?apod=2026-12-05$/);
+  await expect(page).toHaveURL(/\/panels\/iss\?apod=2026-12-05&from=orbit$/);
   await expect(panel.getByRole("heading", { level: 1, name: "ISS Tracker" })).toBeVisible();
   await expect(observed).toHaveAttribute("datetime", observedAt!);
   await expect(observed).toHaveText(localTimestamp(observedAt!));
@@ -207,8 +138,8 @@ test("opens a full-size globe and keeps the ISS marker the same size when zoomin
     width: node.width,
     height: node.height,
   }))).toEqual({ width: resized!.width, height: resized!.height });
-  await page.getByRole("link", { name: "Back to dashboard" }).click();
-  await expect(page).toHaveURL(/\/\?apod=2026-12-05$/);
+  await page.getByRole("link", { name: "Back to Orbit" }).click();
+  await expect(page).toHaveURL(/\/consoles\/orbit\?apod=2026-12-05(?:&from=orbit)?$/);
 });
 
 test("keeps the most recent marker and observed trail during signal loss, then resumes live tracking", async ({ page, iss }) => {

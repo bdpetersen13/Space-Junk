@@ -20,3 +20,7 @@ export type IssPosition = IssCoordinates & {
   timestamp: number | null;
   observedAt: number;
 };
+
+export function formatIssCoordinate(value: number | null, positive: string, negative: string) {
+  return value === null ? "Unavailable" : `${Math.abs(value).toFixed(2)}° ${value < 0 ? negative : positive}`;
+}

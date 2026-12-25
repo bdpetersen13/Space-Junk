@@ -7,7 +7,7 @@ import { getEonetFeed } from "./data";
 import { EventMap } from "./event-map.client";
 import styles from "./eonet.module.css";
 
-const frame = { id: "eonet", title: "Earth Events", expandedHref: "/panels/eonet" };
+const frame = { id: "eonet", title: "Earth Events", expandedHref: "/panels/eonet?from=earth" };
 
 export function EonetLoading({ view }: { view?: PanelView }) {
   return (

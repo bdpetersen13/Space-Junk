@@ -2,13 +2,13 @@
 
 import type { FeatureCollection } from "geojson";
 import {
-  AttributionControl, LngLatBounds, Map as MapLibreMap, NavigationControl, setWorkerUrl,
-  type ExpressionSpecification, type GeoJSONSource, type MapOptions, type StyleSpecification, type SymbolLayerSpecification,
+  LngLatBounds, type Map as MapLibreMap,
+  type ExpressionSpecification, type GeoJSONSource, type SymbolLayerSpecification,
 } from "maplibre-gl";
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
-import "maplibre-gl/dist/maplibre-gl.css";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { PanelView } from "@/components/dashboard/panel-frame";
-import { earthImageryLayer, earthImagerySource } from "@/components/maps/earth-imagery";
+import { styleLayer } from "@/components/maps/layers/style-layer";
+import { MapBase } from "@/components/maps/map-base.client";
 import { categoryMarkers, getMapEvents, type EonetFeed, type MapEvent } from "./events";
 import styles from "./eonet.module.css";
 
@@ -24,35 +24,6 @@ const observedFormat = new Intl.DateTimeFormat("en-GB", {
 function sourceData(feed: EonetFeed): FeatureCollection {
   // MapLibre supports null geometries at runtime but excludes them from its source type.
   return feed as FeatureCollection;
-}
-
-function mapStyle(feed: EonetFeed, expanded: boolean): StyleSpecification {
-  return {
-    version: 8,
-    projection: { type: expanded ? "globe" : "mercator" },
-    sky: expanded ? {
-      "atmosphere-blend": 0.32,
-      "horizon-color": "#36545d",
-      "sky-color": "#071116",
-      "sky-horizon-blend": 0.12,
-    } : undefined,
-    sources: {
-      "earth-imagery": earthImagerySource,
-      [sourceId]: { type: "geojson", data: sourceData(feed), generateId: true, attribution: "Events: NASA EONET" },
-    },
-    layers: [
-      { id: "ocean", type: "background", paint: { "background-color": "#102025" } },
-      {
-        ...earthImageryLayer,
-        paint: {
-          ...earthImageryLayer.paint,
-          "raster-brightness-max": 0.49,
-          "raster-saturation": -0.75,
-          "raster-opacity": 0.82,
-        },
-      },
-    ],
-  };
 }
 
 function iconExpression(events: MapEvent[]): ExpressionSpecification {
@@ -147,61 +118,16 @@ function EventDetails({ event, onClose }: { event: MapEvent; onClose?: () => voi
 }
 
 export function EventMap({ feed, view }: { feed: EonetFeed; view: PanelView }) {
-  const host = useRef<HTMLDivElement>(null);
   const runtime = useRef<{ map: MapLibreMap; feed: EonetFeed } | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "unavailable">("loading");
   const [selectedId, setSelectedId] = useState("");
   const events = useMemo(() => getMapEvents(feed), [feed]);
-  const currentData = useEffectEvent(() => ({ feed, events }));
   const selected = events.find((event) => event.id === selectedId);
   const expanded = view === "expanded";
 
-  useEffect(() => {
-    const container = host.current;
-    if (!container) return;
-    const initial = currentData();
-    const mapSize = () => Math.max(1, Math.min(container.clientWidth, container.clientHeight));
-    let globeSize = mapSize();
-    const overview: Pick<MapOptions, "center" | "zoom" | "bounds" | "fitBoundsOptions"> = expanded
-      ? { center: [0, 0], zoom: Math.log2(globeSize * 0.9 * Math.PI / 512) }
-      : { bounds: [[-180, -77], [180, 80]], fitBoundsOptions: { padding: 12 } };
-    setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
-    let map: MapLibreMap;
-    try {
-      map = new MapLibreMap({
-        container,
-        style: mapStyle(initial.feed, expanded),
-        ...overview,
-        minZoom: -2,
-        maxZoom: 8,
-        maxPitch: 0,
-        dragRotate: false,
-        scrollZoom: false,
-        attributionControl: false,
-        renderWorldCopies: false,
-      });
-    } catch {
-      const frame = requestAnimationFrame(() => setStatus("unavailable"));
-      return () => cancelAnimationFrame(frame);
-    }
-
+  function attachEvents(map: MapLibreMap) {
     let disposed = false;
-    const initialRuntime = { map, feed: initial.feed };
-    runtime.current = initialRuntime;
-    map.addControl(new NavigationControl({ showCompass: false }), "top-right");
-    map.addControl(new AttributionControl({ compact: false }), "bottom-right");
-    map.getCanvas().setAttribute("aria-label", expanded
-      ? "Interactive Earth globe of open events"
-      : "Interactive world map of open Earth events");
-    if (expanded) {
-      map.on("resize", () => {
-        const nextSize = mapSize();
-        if (nextSize === globeSize) return;
-        const zoom = map.getZoom() + Math.log2(nextSize / globeSize);
-        globeSize = nextSize;
-        map.jumpTo({ zoom });
-      });
-    }
+    runtime.current = { map, feed };
     map.once("load", async () => {
       addNeutralMarker(map);
       const images = await Promise.allSettled(Object.entries(categoryMarkers).map(async ([name, path]) => ({
@@ -212,8 +138,8 @@ export function EventMap({ feed, view }: { feed: EonetFeed; view: PanelView }) {
         if (image.status === "fulfilled") map.addImage(image.value.name, image.value.image, { pixelRatio: 5 });
       }
 
-      const layers = markerLayers(initial.events, view);
-      for (const layer of layers) map.addLayer(layer);
+      const layers = markerLayers(events, view);
+      styleLayer("eonet-markers", { sources: {}, layers }).add(map);
       const layerIds = layers.map((layer) => layer.id);
       map.on("mouseenter", layerIds, () => { map.getCanvas().style.cursor = "pointer"; });
       map.on("mouseleave", layerIds, () => { map.getCanvas().style.cursor = ""; });
@@ -227,9 +153,8 @@ export function EventMap({ feed, view }: { feed: EonetFeed; view: PanelView }) {
     return () => {
       disposed = true;
       runtime.current = null;
-      map.remove();
     };
-  }, [expanded, view]);
+  }
 
   useEffect(() => {
     const current = runtime.current;
@@ -259,7 +184,32 @@ export function EventMap({ feed, view }: { feed: EonetFeed; view: PanelView }) {
   return (
     <div className={styles.explorer} data-map-status={status}>
       <div className={styles.viewport}>
-        <div ref={host} className={styles.map} />
+        <MapBase
+          key={view}
+          className={styles.map}
+          label={expanded ? "Interactive Earth globe of open events" : "Interactive world map of open Earth events"}
+          configure={() => ({
+            projection: expanded ? "globe" : "mercator",
+            backgroundId: "ocean",
+            camera: expanded
+              ? { center: [0, 0], renderWorldCopies: false }
+              : { bounds: [[-180, -77], [180, 80]], fitBoundsOptions: { padding: 12 }, renderWorldCopies: false },
+            fitGlobe: expanded ? {
+              minInitialSize: 1,
+              zoomForSize: (size) => Math.log2(size * 0.9 * Math.PI / 512),
+            } : undefined,
+            imageryPaint: {
+              "raster-brightness-max": 0.49, "raster-saturation": -0.75, "raster-opacity": 0.82,
+            },
+            overlay: {
+              sources: {
+                [sourceId]: { type: "geojson", data: sourceData(feed), generateId: true, attribution: "Events: NASA EONET" },
+              },
+            },
+          })}
+          onReady={attachEvents}
+          onUnavailable={() => setStatus("unavailable")}
+        />
         {status !== "ready" && (
           <p className={styles.mapMessage} role="status">
             {status === "loading" ? "Loading event map…" : "Map unavailable on this device."}

@@ -41,7 +41,19 @@ function footprintRing({ latitude, longitude }: IssCoordinates, diameterKm: numb
   return ring;
 }
 
-export function issMapGeometry(position: IssPosition | null, track: readonly IssCoordinates[]): FeatureCollection {
+function trackLine(track: readonly IssCoordinates[]): Coordinate[] {
+  let previousLongitude = track[0].longitude;
+  return track.map(({ longitude, latitude }) => {
+    previousLongitude = longitudeNear(longitude, previousLongitude);
+    return [previousLongitude, latitude];
+  });
+}
+
+export function issMapGeometry(
+  position: IssPosition | null,
+  track: readonly IssCoordinates[],
+  predicted: readonly IssCoordinates[] = [],
+): FeatureCollection {
   const features: FeatureCollection["features"] = [];
   if (position?.footprintDiameterKm) {
     features.push({
@@ -51,15 +63,17 @@ export function issMapGeometry(position: IssPosition | null, track: readonly Iss
     });
   }
   if (track.length > 1) {
-    let previousLongitude = track[0].longitude;
-    const coordinates = track.map(({ longitude, latitude }) => {
-      previousLongitude = longitudeNear(longitude, previousLongitude);
-      return [previousLongitude, latitude];
-    });
     features.push({
       type: "Feature",
       properties: {},
-      geometry: { type: "LineString", coordinates },
+      geometry: { type: "LineString", coordinates: trackLine(track) },
+    });
+  }
+  if (predicted.length > 1) {
+    features.push({
+      type: "Feature",
+      properties: { predicted: true },
+      geometry: { type: "LineString", coordinates: trackLine(predicted) },
     });
   }
   return { type: "FeatureCollection", features };

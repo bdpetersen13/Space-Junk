@@ -23,7 +23,7 @@
   flex-direction: column;
   min-height: 0;
   min-width: 0;
-  padding: 0 var(--panel-padding) 4px;
+  padding: 0 var(--panel-padding) 10px;
 }
 
 .summary,
@@ -38,39 +38,17 @@
 
 .summary {
   justify-content: space-between;
-  padding-bottom: 2px;
+  padding-bottom: 6px;
 }
 
 .summary > span:first-child { color: var(--text-secondary); }
 .dateBand { white-space: nowrap; }
 
-.preview {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-}
-
-.previewFooter {
-  position: absolute;
-  inset: auto 0 0;
+.tableWrap {
   display: flex;
-  justify-content: flex-end;
-  min-height: 44px;
-  pointer-events: none;
-}
-
-.moreLink {
-  display: inline-flex;
-  align-items: center;
-  color: var(--accent-soft);
-  font-size: 12px;
-  text-decoration: none;
-  pointer-events: auto;
-}
-
-.moreLink:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
 }
 
 .compactTable,
@@ -79,6 +57,7 @@
   border-collapse: collapse;
   text-align: left;
   font-variant-numeric: tabular-nums;
+  font-size: 13px;
 }
 
 .compactTable thead th,
@@ -94,73 +73,163 @@
   overflow-wrap: anywhere;
 }
 
-.compactTable { table-layout: fixed; }
-
-.compactTable thead th:nth-child(2) { width: clamp(76px, 29%, 130px); }
-.compactTable thead th:nth-child(3) { width: clamp(59px, 21%, 110px); }
-.compactTable thead th:nth-child(4) { width: 56px; }
-
 .compactTable :is(th, td) {
-  padding: 4px 4px;
+  padding: 6px 6px;
   border-bottom: 1px solid var(--divider);
   line-height: 1.35;
+  vertical-align: middle;
 }
 
-.compactTable :is(th, td):first-child { padding-left: 0; }
-.compactTable :is(th, td):last-child { padding-right: 0; }
-.compactTable thead th { padding-block: 1px; }
-.compactTable tbody tr { height: 40px; }
-.compactTable tbody td { white-space: nowrap; }
+.compactTable :is(th, td):first-child,
+.expandedTable :is(th, td):first-child {
+  padding-left: 0;
+}
+
+.compactTable :is(th, td):last-child,
+.expandedTable :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.expandedTable :is(th, td) {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--divider);
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+
+.hoveredRow {
+  background: rgba(103, 212, 232, 0.08);
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sortButton[data-active] {
+  color: var(--text-primary);
+}
+
+.sortButton:hover {
+  color: var(--text-primary);
+}
+
+.sortRight {
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.objectCell {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.objectButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.objectButton:hover {
+  color: var(--accent-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.nearestDot {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+}
 
 .compactName {
-  display: block;
+  display: inline-block;
+  max-width: 130px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.rowDate {
+.approxUtc {
+  white-space: nowrap;
+  border-bottom: 1px dotted rgba(162, 181, 186, 0.35);
+  cursor: help;
+}
+
+.subValue {
   display: block;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 11px;
 }
 
-.number { text-align: right; }
-.hazard { text-align: center; }
+.sizeCell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.measuredTag {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.number {
+  text-align: right;
+  white-space: nowrap;
+}
+
 .warning { color: var(--warning); }
 
-.compactTable meter {
-  display: inline-block;
-  width: min(100%, 64px);
-  height: 6px;
-  vertical-align: middle;
-  appearance: none;
-  border: 0;
-  border-radius: 2px;
-  background: var(--surface-raised);
+.tableFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding-top: 2px;
+  font-size: 12px;
+  color: var(--text-muted);
 }
 
-.compactTable meter::-webkit-meter-bar {
-  height: 100%;
-  border: 0;
-  border-radius: 2px;
-  background: var(--surface-raised);
+.unitCaption {
+  color: var(--text-muted);
 }
 
-.compactTable meter::-webkit-meter-optimum-value {
-  border-radius: 2px;
-  background: var(--accent-soft);
+.phaUnavailable {
+  color: var(--warning);
 }
 
-.compactTable meter::-moz-meter-bar {
-  border-radius: 2px;
-  background: var(--accent-soft);
+.moreLink {
+  margin-left: auto;
+  color: var(--accent-soft);
+  font-size: 12px;
+  text-decoration: none;
 }
 
-.expandedTable :is(th, td) {
-  padding: 12px 8px;
-  border-bottom: 1px solid var(--divider);
-  overflow-wrap: anywhere;
+.moreLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .mobileLabel { display: none; }
@@ -173,14 +242,14 @@
   align-content: center;
   gap: 8px 12px;
   min-width: 0;
-  padding: 4px var(--panel-padding) 12px;
+  padding: 8px var(--panel-padding) 14px;
   color: var(--text-secondary);
 }
 
 .noticeMessage {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
 }
 
@@ -188,7 +257,6 @@
   color: var(--text-primary);
   font-size: 15px;
   font-weight: 500;
-  text-transform: uppercase;
 }
 
 .noticeMessage p { font-size: 12px; }
@@ -238,6 +306,10 @@
 }
 
 @media (max-width: 767px) {
+  .compactTable {
+    font-size: 12px;
+  }
+
   .expandedTable,
   .expandedTable tbody { display: block; }
 
@@ -261,11 +333,11 @@
     padding: 0;
     border: 0;
     text-align: left;
+    white-space: normal;
   }
 
-  .expandedTable td:nth-child(2) {
-    text-align: right;
-    color: var(--text-muted);
+  .expandedTable .sizeCell {
+    justify-content: flex-start;
   }
 
   .mobileLabel {
