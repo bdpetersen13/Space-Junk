@@ -197,7 +197,7 @@ test("AC-OVR-04: timeline survives a JPL CAD failure, supports ArrowLeft/ArrowRi
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(app.url);
 
-  const timeline = page.locator('[data-panel="overview-timeline"]');
+  const timeline = page.locator('[data-panel="overview-timeline"]:visible');
   await expect(timeline).toHaveAttribute("data-state", "ready");
   await expect(timeline).toContainText("Starlink Group 15-21");
   await expect(timeline).toContainText("Crew-13 Crew Dragon Relocation");
@@ -333,21 +333,28 @@ test("wall mode advances one scene at a time when its timer runs out, and holds 
   await expect(root).toHaveAttribute("data-active-scene", "orbit");
 });
 
-test("every wall scene fits an unattended 720p, laptop, or 1080p screen without scrolling", async ({ app, page }) => {
-  app.upstream.reply("/ll2/", ll2ReadyReply());
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const viewport of [{ width: 1280, height: 720 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }]) {
-    await page.setViewportSize(viewport);
-    await page.goto(`${app.url}/wall`);
-    await expect(page.locator('[data-wall-scene] [data-state="loading"]')).toHaveCount(0);
-    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(viewport.height);
-    // The headline row must hug its text rather than push the data down the screen.
-    const gap = await page.locator('[data-wall-scene="orbit"] > div').evaluate((card) => {
-      const [header, next] = card.children;
-      return next!.getBoundingClientRect().height + next!.getBoundingClientRect().top - header!.getBoundingClientRect().bottom;
-    });
-    expect(gap).toBeLessThan(120);
-  }
+test.describe("with a long time zone name", () => {
+  // "GMT+5:30" makes the wall clock about as wide as it gets.
+  test.use({ timezoneId: "Asia/Kolkata" });
+
+  test("every wall scene fits an unattended 720p, laptop, or 1080p screen without scrolling", async ({ app, page }) => {
+    app.upstream.reply("/ll2/", ll2ReadyReply());
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const viewport of [{ width: 1280, height: 720 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }]) {
+      await page.setViewportSize(viewport);
+      await page.goto(`${app.url}/wall`);
+      await expect(page.locator('[data-wall-scene] [data-state="loading"]')).toHaveCount(0);
+      await page.keyboard.press("Space");
+      await expect(page.getByText("Paused", { exact: true })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(viewport.height);
+      // The headline row must hug its text rather than push the data down the screen.
+      const gap = await page.locator('[data-wall-scene="orbit"] > div').evaluate((card) => {
+        const [header, next] = card.children;
+        return next!.getBoundingClientRect().height + next!.getBoundingClientRect().top - header!.getBoundingClientRect().bottom;
+      });
+      expect(gap).toBeLessThan(120);
+    }
+  });
 });
 
 test("wall mode draws globes for Orbit and Earth, runs Orbit's only while it is on screen, and reuses cached elements", async ({ app, page }) => {

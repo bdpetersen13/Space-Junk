@@ -557,6 +557,21 @@
     padding: 16px 28px 12px;
   }
 
+  /* Keep the brand, clock, and controls on one row, even with a long time
+     zone name and the paused badge. */
+  .topBar,
+  .cornerRight {
+    gap: 8px 14px;
+  }
+
+  .controls {
+    gap: 6px;
+  }
+
+  .controlBtn {
+    padding: 0 8px;
+  }
+
   .sceneCard.sceneCard {
     gap: 14px;
     padding: 16px 24px;
@@ -601,23 +616,9 @@
     padding: 10px 24px 8px;
   }
 
-  /* Keep the brand, clock, and controls on one row. */
-  .topBar,
-  .cornerRight {
-    gap: 8px 14px;
-  }
-
   .wordmark,
   .clockWrap :global(.local-clock) {
-    font-size: 20px;
-  }
-
-  .controls {
-    gap: 6px;
-  }
-
-  .controlBtn {
-    padding: 0 8px;
+    font-size: 18px;
   }
 
   .sceneCard.sceneCard {
